@@ -56,12 +56,12 @@ Smoke is HTTP-only: no script execution and no generated secret in requests.
 | `npm run typecheck` | pass |
 | `npm test` | 9 files, 23 tests pass; Hide/Show plus copy-while-hidden added |
 | `npm run build` | pass — `out/` includes `_headers` and the four legal routes |
-| `npm run test:e2e` | written; local Chromium/WSL libs not installed in this session |
+| `npm run test:e2e` | 6 passed (Chromium + existing WSL sysroot on `LD_LIBRARY_PATH`) |
+| `npm run smoke` | pass against `https://password.alexjungean.com` |
 
 ## Open gates
 
 1. Click **Verificați** in Search Console, then add `https://password.alexjungean.com/sitemap.xml`
-2. Add Password to `https://alexjungean.com/tools` (needs a change in `alexandru-jungean-website`; SSH key was locked in this session)
-3. Playwright e2e against a local Chromium + WSL sysroot
-4. GitHub workflows — not authorized
-5. Exact-artifact restore after Hide/reveal if you want it live
+2. Merge [alexandru-jungean-website#3](https://github.com/AlexandruJungean/alexandru-jungean-website/pull/3) to list Password on `/tools`
+3. GitHub workflows — not authorized
+4. Exact-artifact restore after Hide/reveal if you want it live

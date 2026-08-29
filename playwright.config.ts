@@ -4,6 +4,11 @@ import { defineConfig, devices } from "@playwright/test";
 const extraLibDirs = [
   process.env.PLAYWRIGHT_LD_LIBRARY_PATH,
   pathJoinIfExists(".playwright-sysroot/usr/lib/x86_64-linux-gnu"),
+  pathJoinIfExists(".playwright-sysroot/root/usr/lib/x86_64-linux-gnu"),
+  "/home/alex/.local/lib/playwright-sys",
+  "/home/alex/.local/lib/playwright-sys/extract/usr/lib/x86_64-linux-gnu",
+  "/home/alex/projects/tool-compression/.playwright-sysroot/root/usr/lib/x86_64-linux-gnu",
+  "/home/alex/projects/tool-conversion/.playwright-sysroot/usr/lib/x86_64-linux-gnu",
   "/tmp/pw-libs/usr/lib/x86_64-linux-gnu",
   "/tmp/pw-libs/root/usr/lib/x86_64-linux-gnu",
   "/tmp/pw-libs/lib/x86_64-linux-gnu",

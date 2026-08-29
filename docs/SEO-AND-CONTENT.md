@@ -14,7 +14,18 @@ Do not invent usage counts or “best online …” claims.
 
 ## Suite index
 
-When the app is live, add it to the **Use them now** list on
-`https://alexjungean.com/tools`. Until then, do not publish a dead Open link.
+Production is live. Add Password to the **Use them now** list on
+`https://alexjungean.com/tools` in `alexandru-jungean-website` (`tools.html`,
+`llms.txt`, `llms-full.txt`), after One Time Secret:
+
+```html
+<a href="https://password.alexjungean.com" target="_blank" rel="noopener noreferrer" class="tools-row">
+  <div class="tools-row-copy">
+    <div class="tools-row-name">Password</div>
+    <p class="tools-row-desc">Generate a strong password in this browser and copy it. Nothing is uploaded.</p>
+  </div>
+  <span class="tools-row-action">Open</span>
+</a>
+```
 
 Legal prose stays on `/privacy`, `/terms`, `/cookies`, `/legal`.
