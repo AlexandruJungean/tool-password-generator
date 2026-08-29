@@ -57,6 +57,9 @@ for (const path of ROUTES) {
   if (path === "/" && !body.includes('data-testid="generated-secret"')) {
     fail("/ missing generator");
   }
+  if (path === "/" && !body.includes("Password Generator - Tool - by Alexandru Jungean")) {
+    fail("/ missing suite title");
+  }
 }
 
 const missing = await get("/missing-page");
