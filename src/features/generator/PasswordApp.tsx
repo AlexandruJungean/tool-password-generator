@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   CHAR_CLASSES,
   MAX_LENGTH,
@@ -19,6 +19,9 @@ export function PasswordApp() {
   const generator = useGenerator();
   const copyRef = useRef<HTMLButtonElement>(null);
   const didFocus = useRef(false);
+  const [revealed, setRevealed] = useState(true);
+  const masked =
+    generator.secret && !revealed ? "•".repeat([...generator.secret].length) : generator.secret;
 
   useLayoutEffect(() => {
     if (generator.secret && !didFocus.current) {
@@ -38,13 +41,26 @@ export function PasswordApp() {
           data-testid="generated-secret"
           className="break-all font-mono text-xl leading-relaxed text-text select-all"
         >
-          {generator.secret ?? "\u00a0"}
+          {masked ?? "\u00a0"}
         </p>
-        {generator.strength ? (
-          <p data-testid="strength-hint" className="mt-2 text-xs text-text-muted">
-            {generator.strength}
-          </p>
-        ) : null}
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          {generator.strength ? (
+            <p data-testid="strength-hint" className="text-xs text-text-muted">
+              {generator.strength}
+            </p>
+          ) : (
+            <span />
+          )}
+          <button
+            type="button"
+            data-testid="reveal-toggle"
+            aria-pressed={revealed}
+            onClick={() => setRevealed((current) => !current)}
+            className="min-h-11 text-sm text-text-muted transition-colors hover:text-text"
+          >
+            {revealed ? "Hide" : "Show"}
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-3">

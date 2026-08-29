@@ -28,6 +28,11 @@ describe("PasswordApp", () => {
       expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
     });
 
+    fireEvent.click(screen.getByRole("button", { name: "Hide" }));
+    expect(screen.getByTestId("generated-secret").textContent).toBe("•".repeat(20));
+    fireEvent.click(screen.getByRole("button", { name: "Show" }));
+    expect(screen.getByTestId("generated-secret").textContent?.trim().length).toBe(20);
+
     fireEvent.click(screen.getByRole("button", { name: "Generate another" }));
     await waitFor(() => {
       const next = screen.getByTestId("generated-secret").textContent?.trim() ?? "";

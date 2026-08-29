@@ -2,7 +2,7 @@
 
 **Date:** 2026-08-29
 **Stage:** Production is live on the password subdomain
-**Next action:** Search Console for `password.alexjungean.com`; do not list a dead Open link — the app is live, so it can be added to alexjungean.com/tools when you ask
+**Next action:** click Verificați in Search Console, then submit `https://password.alexjungean.com/sitemap.xml`
 
 | Item | Status |
 |---|---|
@@ -37,6 +37,7 @@ host rebuild. The exact-artifact steps are in `docs/DEPLOYMENT.md`.
 | Sitemap | `https://password.alexjungean.com/sitemap.xml` (`/`, `/privacy`, `/terms`, `/cookies`, `/legal`) |
 | Legal routes | `/privacy`, `/terms`, `/cookies`, `/legal` return 200 |
 | Generated secret in HTML | not present (placeholder only; CSPRNG runs in the browser) |
+| Search Console DNS TXT | present on `password.alexjungean.com` |
 
 Smoke is HTTP-only: no script execution and no generated secret in requests.
 
@@ -59,7 +60,7 @@ Smoke is HTTP-only: no script execution and no generated secret in requests.
 
 ## Open gates
 
-1. Search Console for `password.alexjungean.com` (external; sitemap is already at `/sitemap.xml`)
+1. Click **Verificați** in Search Console, then add `https://password.alexjungean.com/sitemap.xml`
 2. Add the live tool to `https://alexjungean.com/tools` when you ask
 3. Playwright e2e against a local Chromium + WSL sysroot
 4. GitHub workflows — not authorized
