@@ -8,8 +8,8 @@
 ## 1. Product decision
 
 Build a browser-local password and passphrase generator with strong defaults
-on the first viewport. This is not a password manager and not a breach
-checker in MVP.
+on the first viewport. This is not a password manager. An optional
+k-anonymity breach check can run in the browser.
 
 ## 2. MVP scope
 
@@ -28,7 +28,7 @@ checker in MVP.
 
 - Accounts, saved passwords, or browser extension.
 - Sending the password to any API (including “strength APIs”).
-- Have I Been Pwned or similar in MVP (k-anonymity can be a later opt-in).
+- Have I Been Pwned only as an opt-in k-anonymity check (never send the password).
 - Pronounceable-but-weak “smart” generators that reduce entropy silently.
 - SMS, email, or QR export of the secret.
 

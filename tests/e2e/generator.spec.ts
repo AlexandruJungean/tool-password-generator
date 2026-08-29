@@ -13,9 +13,17 @@ test("first paint can copy and generate another", async ({ page }) => {
   await expect(length).toHaveAttribute("max", "128");
   await expect(page.getByRole("checkbox", { name: "A–Z", exact: true })).toBeVisible();
   await expect(page.getByText("Advanced")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Copy password" })).toBeFocused();
+  await expect(page.getByRole("slider", { name: "How many" })).toHaveAttribute("min", "1");
+  await expect(page.getByRole("slider", { name: "How many" })).toHaveAttribute("max", "10");
+  await expect(page.getByRole("button", { name: "Copy password", exact: true })).toBeFocused();
 
-  await page.getByRole("button", { name: "Copy password" }).click();
+  await page.route("https://api.pwnedpasswords.com/range/**", async (route) => {
+    await route.fulfill({ status: 200, body: "AAAAA:0\n" });
+  });
+  await page.getByRole("button", { name: "Check known breaches" }).click();
+  await expect(page.getByTestId("breach-result-0")).toHaveText("Not found in known breaches.");
+
+  await page.getByRole("button", { name: "Copy password", exact: true }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
 
   await page.getByRole("button", { name: "Hide password" }).click();

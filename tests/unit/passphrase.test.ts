@@ -11,14 +11,29 @@ const passphrasePolicy: PasswordPolicy = {
   mode: "passphrase",
 };
 
+function readWords(value: string, allowed: Set<string>): string[] {
+  const words: string[] = [];
+  let rest = value;
+  while (rest.length > 0) {
+    const match = [...allowed]
+      .filter((word) => rest === word || rest.startsWith(`${word}-`))
+      .sort((left, right) => right.length - left.length)[0];
+    expect(match).toBeTruthy();
+    words.push(match ?? "");
+    rest = rest.slice((match ?? "").length);
+    if (rest.startsWith("-")) {
+      rest = rest.slice(1);
+    }
+  }
+  return words;
+}
+
 describe("generatePassphrase", () => {
   it("returns five local wordlist words separated by a hyphen", () => {
     const allowed = new Set<string>(WORDLIST);
     for (let i = 0; i < 16; i += 1) {
       const value = generatePassphrase(passphrasePolicy);
-      const words = value.split("-");
-      expect(words).toHaveLength(5);
-      expect(words.every((word) => allowed.has(word))).toBe(true);
+      expect(readWords(value, allowed)).toHaveLength(5);
     }
   });
 

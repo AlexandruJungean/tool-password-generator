@@ -5,12 +5,16 @@ import { isPolicyValid, type PasswordPolicy } from "./policy";
 export {
   AMBIGUOUS_CHARS,
   CHAR_CLASSES,
+  DEFAULT_COUNT,
   DEFAULT_LENGTH,
   DEFAULT_POLICY,
   DEFAULT_SEPARATOR,
   DEFAULT_WORD_COUNT,
+  MAX_COUNT,
   MAX_LENGTH,
+  MIN_COUNT,
   MIN_LENGTH,
+  clampCount,
   clampLength,
   enabledClassIds,
   isPolicyValid,
@@ -25,6 +29,14 @@ export {
 export { generatePassword } from "./generate";
 export { generatePassphrase } from "./passphrase";
 export { estimateBits, strengthBand, strengthCopy } from "./strength";
+export {
+  HIBP_RANGE_URL,
+  appearancesInRange,
+  checkPwnedCount,
+  hashPrefix,
+  hashSuffix,
+  sha1Hex,
+} from "./hibp";
 export { WORDLIST, WORDLIST_SIZE } from "./wordlist";
 
 export function generateSecret(policy: PasswordPolicy): string {

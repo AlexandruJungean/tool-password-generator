@@ -3,11 +3,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   CHAR_CLASSES,
+  MAX_COUNT,
   MAX_LENGTH,
+  MIN_COUNT,
   MIN_LENGTH,
   type CharClassId,
 } from "@/lib/password";
-import { useGenerator } from "./useGenerator";
+import { type BreachState, useGenerator } from "./useGenerator";
 
 const iconButtonClass =
   "grid h-11 w-11 shrink-0 place-items-center rounded-md text-text-muted transition-colors hover:bg-white/[0.06] hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
@@ -15,13 +17,36 @@ const iconButtonClass =
 const copyButtonClass =
   "min-h-11 shrink-0 rounded-md bg-brand px-4 text-sm font-semibold text-background-deep transition-colors hover:bg-brand-light disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
+const secondaryButtonClass =
+  "min-h-11 rounded-md border border-white/[0.12] px-4 text-sm text-text-secondary transition-colors hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+
+function maskSecret(secret: string, revealed: boolean): string {
+  return revealed ? secret : "•".repeat([...secret].length);
+}
+
+function breachCopy(state: BreachState | undefined): string | null {
+  if (!state || state.status === "idle") {
+    return null;
+  }
+  if (state.status === "checking") {
+    return "Checking known breaches…";
+  }
+  if (state.status === "clean") {
+    return "Not found in known breaches.";
+  }
+  if (state.status === "found") {
+    return `Found in known breaches (${state.appearances} times).`;
+  }
+  return "Breach check failed. Try again.";
+}
+
 export function PasswordApp() {
   const generator = useGenerator();
   const copyRef = useRef<HTMLButtonElement>(null);
   const didFocus = useRef(false);
   const [revealed, setRevealed] = useState(true);
-  const masked =
-    generator.secret && !revealed ? "•".repeat([...generator.secret].length) : generator.secret;
+  const extras = generator.secrets.slice(1);
+  const checking = generator.breaches.some((entry) => entry.status === "checking");
 
   useLayoutEffect(() => {
     if (generator.secret && !didFocus.current) {
@@ -44,7 +69,7 @@ export function PasswordApp() {
               revealed ? "select-all" : "select-none"
             }`}
           >
-            {masked ?? "\u00a0"}
+            {generator.secret ? maskSecret(generator.secret, revealed) : "\u00a0"}
           </p>
           <div className="flex shrink-0 items-center justify-end gap-1 border-t border-white/10 px-2 py-2 md:border-t-0 md:pr-3">
             <button
@@ -68,23 +93,94 @@ export function PasswordApp() {
             <button
               ref={copyRef}
               type="button"
-              aria-label={generator.state === "copied" ? "Copied" : "Copy password"}
+              aria-label={generator.copiedIndex === 0 ? "Copied" : "Copy password"}
               onClick={() => {
-                void generator.copy();
+                void generator.copy(0);
               }}
               disabled={!generator.secret}
               className={copyButtonClass}
             >
-              {generator.state === "copied" ? "Copied" : "Copy password"}
+              {generator.copiedIndex === 0 ? "Copied" : "Copy password"}
             </button>
           </div>
         </div>
-        {generator.strength ? (
-          <p data-testid="strength-hint" className="mt-2 text-right text-xs text-text-muted">
-            {generator.strength}
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            data-testid="breach-check"
+            onClick={() => {
+              void generator.checkBreaches();
+            }}
+            disabled={!generator.secret || checking}
+            className={secondaryButtonClass}
+          >
+            {checking ? "Checking…" : "Check known breaches"}
+          </button>
+          {generator.strength ? (
+            <p data-testid="strength-hint" className="text-xs text-text-muted">
+              {generator.strength}
+            </p>
+          ) : null}
+        </div>
+        {breachCopy(generator.breaches[0]) ? (
+          <p
+            data-testid="breach-result-0"
+            className={`mt-2 text-sm ${
+              generator.breaches[0]?.status === "found" || generator.breaches[0]?.status === "error"
+                ? "text-error"
+                : "text-text-muted"
+            }`}
+            role="status"
+          >
+            {breachCopy(generator.breaches[0])}
           </p>
         ) : null}
       </div>
+
+      {extras.length > 0 ? (
+        <ul className="space-y-3" data-testid="extra-secrets">
+          {extras.map((value, offset) => {
+            const index = offset + 1;
+            return (
+              <li
+                key={index}
+                className="flex flex-col rounded-lg border border-white/15 bg-background-deep md:flex-row md:items-center"
+              >
+                <p
+                  data-testid={`generated-secret-${index}`}
+                  className={`min-w-0 flex-1 break-all px-4 py-3 font-mono text-base text-text ${
+                    revealed ? "select-all" : "select-none"
+                  }`}
+                >
+                  {maskSecret(value, revealed)}
+                </p>
+                <div className="flex items-center justify-end gap-2 px-2 py-2">
+                  {breachCopy(generator.breaches[index]) ? (
+                    <p
+                      data-testid={`breach-result-${index}`}
+                      className="max-w-xs text-right text-xs text-text-muted"
+                    >
+                      {breachCopy(generator.breaches[index])}
+                    </p>
+                  ) : null}
+                  <button
+                    type="button"
+                    aria-label={
+                      generator.copiedIndex === index ? "Copied" : `Copy password ${index + 1}`
+                    }
+                    onClick={() => {
+                      void generator.copy(index);
+                    }}
+                    className={copyButtonClass}
+                  >
+                    {generator.copiedIndex === index ? "Copied" : "Copy"}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
 
       <p role="status" aria-live="polite" className="sr-only">
         {generator.state === "copied" ? "Copied" : ""}
@@ -108,6 +204,31 @@ export function PasswordApp() {
         className="rounded-lg border border-white/[0.08] bg-white/[0.03] p-5 md:p-6"
       >
         <div className="space-y-5">
+          <div className="grid gap-2 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-center">
+            <label htmlFor="password-count" className="text-sm font-semibold text-text">
+              How many{" "}
+              <span data-testid="count-value" className="font-normal tabular-nums text-text-muted">
+                {generator.count}
+              </span>
+            </label>
+            <div>
+              <input
+                id="password-count"
+                type="range"
+                min={MIN_COUNT}
+                max={MAX_COUNT}
+                value={generator.count}
+                aria-label="How many"
+                onChange={(event) => generator.setCount(Number(event.target.value))}
+                className="h-11 w-full accent-brand"
+              />
+              <div className="flex justify-between text-xs tabular-nums text-text-muted">
+                <span>{MIN_COUNT}</span>
+                <span>{MAX_COUNT}</span>
+              </div>
+            </div>
+          </div>
+
           {passphrase ? (
             <p className="text-sm text-text-muted">
               Five words from a local wordlist, separated by a hyphen.

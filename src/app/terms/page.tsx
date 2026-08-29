@@ -40,13 +40,15 @@ export default function TermsPage() {
         <LegalArticle id="en-service" title="2. The Service">
           <p>
             The Service is a free, browser-local password and passphrase generator. It is not a
-            password manager, vault, breach checker, or account service.
+            password manager, vault, or account service. An optional breach check can run in this
+            browser against {LEGAL.hibpName} without sending the password.
           </p>
           <LegalList
             items={[
               "generation runs only in this browser using crypto.getRandomValues;",
               "there are no accounts, payments, or API keys;",
               "generated secrets are not uploaded;",
+              "the optional breach check sends only a five-character SHA-1 prefix, never the secret;",
               "output strength depends on the policy you choose and on your device’s CSPRNG;",
               "we do not promise that a password will be accepted by a third-party site.",
             ]}
@@ -101,7 +103,8 @@ export default function TermsPage() {
         <LegalArticle id="ro-service" title="2. Serviciul">
           <p>
             Este un generator local de parole, nu un manager de parole. Secretele nu sunt încărcate.
-            Folosești Serviciul pe riscul tău, în limitele legii obligatorii.
+            Verificarea opțională de breșe trimite către {LEGAL.hibpName} doar un prefix SHA-1, nu
+            parola. Folosești Serviciul pe riscul tău, în limitele legii obligatorii.
           </p>
         </LegalArticle>
       </LegalTranslation>

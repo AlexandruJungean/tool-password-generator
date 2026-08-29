@@ -3,6 +3,9 @@ export const AMBIGUOUS_CHARS = "0O1lI";
 export const MIN_LENGTH = 6;
 export const MAX_LENGTH = 128;
 export const DEFAULT_LENGTH = 20;
+export const MIN_COUNT = 1;
+export const MAX_COUNT = 10;
+export const DEFAULT_COUNT = 1;
 export const DEFAULT_WORD_COUNT = 5;
 export const DEFAULT_SEPARATOR = "-";
 
@@ -60,6 +63,13 @@ export function clampLength(length: number): number {
     return DEFAULT_LENGTH;
   }
   return Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, Math.round(length)));
+}
+
+export function clampCount(count: number): number {
+  if (!Number.isFinite(count)) {
+    return DEFAULT_COUNT;
+  }
+  return Math.min(MAX_COUNT, Math.max(MIN_COUNT, Math.round(count)));
 }
 
 export type PolicyIssue = "no-classes" | "empty-alphabet" | "length-too-short";

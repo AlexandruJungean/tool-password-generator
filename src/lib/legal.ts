@@ -18,9 +18,12 @@ export const LEGAL = {
   anspdcpAddress: "B-dul G-ral. Gheorghe Magheru nr. 28-30, Sector 1, 010336 București, România",
   anpcName: "Autoritatea Națională pentru Protecția Consumatorilor (ANPC)",
   anpcUrl: "https://anpc.ro",
-  effectiveDate: "29 August 2026",
-  effectiveDateRo: "29 august 2026",
-  version: "1.0",
+  effectiveDate: "30 August 2026",
+  effectiveDateRo: "30 august 2026",
+  version: "1.1",
+  hibpName: "Have I Been Pwned",
+  hibpUrl: "https://haveibeenpwned.com",
+  hibpPrivacyUrl: "https://haveibeenpwned.com/Privacy",
 } as const;
 
 export const LEGAL_DOCUMENTS = [

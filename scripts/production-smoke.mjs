@@ -42,6 +42,9 @@ for (const path of ROUTES) {
   if (!csp.includes("default-src 'self'") || !csp.includes("connect-src 'self'")) {
     fail(`${path} CSP is not same-origin`);
   }
+  if (csp.includes("connect-src") && !/connect-src [^;]*'self'/.test(csp)) {
+    fail(`${path} CSP connect-src dropped 'self'`);
+  }
   if (/google-analytics|hotjar|sentry|segment/i.test(csp)) {
     fail(`${path} CSP mentions a third-party collector`);
   }

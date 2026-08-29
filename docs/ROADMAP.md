@@ -16,5 +16,5 @@
 ## Later
 
 - [x] Optional hide/reveal
-- [ ] Optional k-anonymity breach check (never send the password)
-- [ ] Multiple passwords at once
+- [x] Optional k-anonymity breach check (never send the password)
+- [x] Multiple passwords at once

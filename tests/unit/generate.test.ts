@@ -3,8 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import {
   AMBIGUOUS_CHARS,
   DEFAULT_POLICY,
+  MAX_COUNT,
   MAX_LENGTH,
+  MIN_COUNT,
   MIN_LENGTH,
+  clampCount,
   clampLength,
   generatePassword,
   generateSecret,
@@ -92,6 +95,11 @@ describe("clampLength", () => {
     expect(clampLength(5)).toBe(6);
     expect(clampLength(20)).toBe(20);
     expect(clampLength(200)).toBe(128);
+    expect(MIN_COUNT).toBe(1);
+    expect(MAX_COUNT).toBe(10);
+    expect(clampCount(0)).toBe(1);
+    expect(clampCount(3)).toBe(3);
+    expect(clampCount(40)).toBe(10);
   });
 });
 

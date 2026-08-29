@@ -11,7 +11,7 @@ export const SECURITY_HEADER_VALUES = {
     "img-src 'self' blob: data:",
     "font-src 'self'",
     "worker-src 'self' blob:",
-    "connect-src 'self'",
+    "connect-src 'self' https://api.pwnedpasswords.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

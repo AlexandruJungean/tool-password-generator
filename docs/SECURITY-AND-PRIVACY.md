@@ -9,7 +9,9 @@ XSS that reads the DOM secret, shoulder-surfing on a shared screen.
 
 - `crypto.getRandomValues` only; rejection sampling for charset mapping
 - No `/api` that accepts or returns the generated secret
-- No analytics, error reporting, or telemetry. The secret is never in a request.
+- No analytics, error reporting, or telemetry
+- Optional HIBP check is k-anonymity only: SHA-1 in the browser, first five
+  hex characters to `api.pwnedpasswords.com`, never the password or full hash
 - CSP that blocks unexpected script
 - Password node is not an `<input type="password">` that browsers offer
   to save as the user's account password by accident. Use a read-only

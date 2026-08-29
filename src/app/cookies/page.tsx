@@ -73,6 +73,7 @@ export default function CookiesPage() {
             items={[
               `${LEGAL.hostName} delivers the static artifact and processes connection logs.`,
               "Google may crawl public pages as an independent search operator.",
+              `${LEGAL.hibpName} receives a five-character SHA-1 prefix only if you click Check known breaches. That request is not a cookie on this origin.`,
               "alexjungean.com is a different site if you follow the portfolio or Other tools links.",
             ]}
           />

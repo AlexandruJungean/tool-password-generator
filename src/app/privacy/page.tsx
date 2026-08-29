@@ -79,6 +79,12 @@ export default function PrivacyPage() {
               "write first-party cookies, localStorage, sessionStorage, or IndexedDB keys for the tool.",
             ]}
           />
+          <p>
+            If you click <strong className="text-text">Check known breaches</strong>, this browser
+            hashes the current secret with SHA-1 and sends only the first five hexadecimal
+            characters to {LEGAL.hibpName}. The password itself, the full hash, and the rest of the
+            hash never leave the device. The operator does not receive that request.
+          </p>
         </LegalArticle>
 
         <LegalArticle id="en-categories" title="4. Categories of personal data">
@@ -110,6 +116,12 @@ export default function PrivacyPage() {
                 "Your device only",
                 "No. These stay in the browser session.",
               ],
+              [
+                "Optional breach-check prefix",
+                "The first five characters of a local SHA-1 hash",
+                "Your browser, only after you click Check known breaches",
+                "No. The operator never sees the prefix. Have I Been Pwned receives only that prefix.",
+              ],
             ]}
           />
         </LegalArticle>
@@ -139,6 +151,11 @@ export default function PrivacyPage() {
                 "Correspondence",
                 "GDPR Art. 6(1)(b) and/or Art. 6(1)(f); Art. 6(1)(c) where required",
               ],
+              [
+                "Run the optional breach check you requested",
+                "SHA-1 prefix, sent by your browser to Have I Been Pwned",
+                "GDPR Art. 6(1)(b) — you asked for the check",
+              ],
             ]}
           />
         </LegalArticle>
@@ -167,6 +184,11 @@ export default function PrivacyPage() {
                 <strong className="text-text">{LEGAL.emailProvider}</strong> — if you write to{" "}
                 {LEGAL.contactEmail}.
               </>,
+              <>
+                <strong className="text-text">{LEGAL.hibpName}</strong> — only if you click Check
+                known breaches. Independent controller.{" "}
+                <LegalLink href={LEGAL.hibpPrivacyUrl}>{LEGAL.hibpPrivacyUrl}</LegalLink>.
+              </>,
               "Competent authorities, if a legal obligation requires disclosure.",
             ]}
           />
@@ -174,9 +196,10 @@ export default function PrivacyPage() {
 
         <LegalArticle id="en-transfers" title="8. International transfers">
           <p>
-            The operator is established in {LEGAL.operatorCountry}. Hosting, Search Console, and
-            email may involve processing outside the European Economic Area. Where a transfer is not
-            covered by an adequacy decision, we rely on the transfer tools used by those providers.
+            The operator is established in {LEGAL.operatorCountry}. Hosting, Search Console, email,
+            and the optional {LEGAL.hibpName} range API may involve processing outside the European
+            Economic Area. Where a transfer is not covered by an adequacy decision, we rely on the
+            transfer tools used by those providers.
           </p>
         </LegalArticle>
 
@@ -211,7 +234,8 @@ export default function PrivacyPage() {
               "HTTPS for the published site;",
               "a same-origin Content Security Policy and related browser headers;",
               "generation only via crypto.getRandomValues, never Math.random;",
-              "no API that accepts or returns the generated secret.",
+              "no API that accepts or returns the generated secret;",
+              "optional breach check uses k-anonymity: only a five-character hash prefix is sent, and only after you ask.",
             ]}
           />
           <p>
@@ -239,8 +263,10 @@ export default function PrivacyPage() {
         </LegalArticle>
         <LegalArticle id="ro-secrets" title="2. Secretele rămân în acest browser">
           <p>
-            Parolele și frazele generate nu sunt trimise către un server, nu apar în analitică și nu
-            sunt stocate de operator. Nu există cont sau seif.
+            Parolele și frazele generate nu sunt trimise către operator, nu apar în analitică și nu
+            sunt stocate de noi. Nu există cont sau seif. Dacă apeși „Check known breaches”,
+            browserul trimite către {LEGAL.hibpName} doar primele cinci caractere ale unui hash
+            SHA-1, nu parola.
           </p>
         </LegalArticle>
         <LegalArticle id="ro-rights" title="3. Drepturile tale">
