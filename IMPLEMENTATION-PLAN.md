@@ -54,6 +54,10 @@ checker in MVP.
 Generator contract, default policy, test vectors, UX contract. This repo
 starts with those contracts.
 
+### Phase 0.5 — shared chrome
+
+Copy `SiteHeader`, `SiteFooter`, `.page-shell`, tokens, and fonts from `tool-compression` before product UI. See `docs/SHARED-SUITE.md`. Do not design a different shell for SEO.
+
 ### Phase 1
 
 Next.js scaffold, homepage generate + copy, Advanced disclosure.

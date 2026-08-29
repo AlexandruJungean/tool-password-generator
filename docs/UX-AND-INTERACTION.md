@@ -2,6 +2,11 @@
 
 **Status:** normative for Phase 1
 
+## Shared chrome
+
+Use `SiteHeader` + `main.page-shell` + `SiteFooter` from `tool-compression`. Container `max-width: 113.75rem`. Visible title is the header product name. The first viewport is the tool, not a marketing or SEO block. See `docs/SHARED-SUITE.md`.
+
+
 ## Objective
 
 **Open page → copy a strong password.** Advanced stays out of the way.

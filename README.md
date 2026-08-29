@@ -23,6 +23,10 @@ Nothing leaves the browser.
 - No server route that receives or stores the password.
 - No password manager, vault, or sync.
 
+
+## Suite chrome
+
+Copy header, footer, tokens, and `.page-shell` from matured `tool-compression`. See [docs/SHARED-SUITE.md](docs/SHARED-SUITE.md). UX on `/` first; list on [alexjungean.com/tools](https://alexjungean.com/tools) only after the app is live.
 ## Stack
 
 Next.js App Router, TypeScript, Tailwind CSS, Netlify. Fully client-side.
@@ -34,15 +38,16 @@ No Supabase and no R2 in MVP. Git origin stays SSH.
 2. [START-PROMPT.md](START-PROMPT.md)
 3. [docs/PRODUCT-SPEC.md](docs/PRODUCT-SPEC.md)
 4. [docs/UX-AND-INTERACTION.md](docs/UX-AND-INTERACTION.md)
-5. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-6. [docs/SECURITY-AND-PRIVACY.md](docs/SECURITY-AND-PRIVACY.md)
-7. [docs/BRANDING-AND-DESIGN-SYSTEM.md](docs/BRANDING-AND-DESIGN-SYSTEM.md)
-8. [docs/FOOTER-REQUIREMENT.md](docs/FOOTER-REQUIREMENT.md)
-9. [docs/SEO-AND-CONTENT.md](docs/SEO-AND-CONTENT.md)
-10. [docs/TESTING-AND-QUALITY.md](docs/TESTING-AND-QUALITY.md)
-11. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
-12. [docs/ROADMAP.md](docs/ROADMAP.md)
-13. [docs/CURRENT-STATE.md](docs/CURRENT-STATE.md)
+5. [docs/SHARED-SUITE.md](docs/SHARED-SUITE.md)
+6. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+7. [docs/SECURITY-AND-PRIVACY.md](docs/SECURITY-AND-PRIVACY.md)
+8. [docs/BRANDING-AND-DESIGN-SYSTEM.md](docs/BRANDING-AND-DESIGN-SYSTEM.md)
+9. [docs/FOOTER-REQUIREMENT.md](docs/FOOTER-REQUIREMENT.md)
+10. [docs/SEO-AND-CONTENT.md](docs/SEO-AND-CONTENT.md)
+11. [docs/TESTING-AND-QUALITY.md](docs/TESTING-AND-QUALITY.md)
+12. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+13. [docs/ROADMAP.md](docs/ROADMAP.md)
+14. [docs/CURRENT-STATE.md](docs/CURRENT-STATE.md)
 
 ```bash
 cd ~/projects/tool-password-generator

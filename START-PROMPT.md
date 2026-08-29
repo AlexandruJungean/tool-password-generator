@@ -24,7 +24,11 @@ Hard constraints:
 - Do not build a vault, account, or cloud sync
 - Current stable npm versions; no invented versions
 - Branding: alexjungean.com tokens; footer per `docs/FOOTER-REQUIREMENT.md`
-- Follow `docs/UX-AND-INTERACTION.md`
+- Copy chrome from `~/projects/tool-compression`: `SiteHeader`, `SiteFooter`, `globals.css` tokens, `.page-shell` (113.75rem), fonts, logos
+- Same colors and layout as the matured tools; no unique product palette
+- Homepage is the tool (`h1.sr-only`). No SEO landing or FAQ above the UI
+- Other tools → `https://alexjungean.com/tools`
+- Follow `docs/SHARED-SUITE.md` and `docs/UX-AND-INTERACTION.md`
 
 Approved MVP: page load generates a strong password → Copy is primary →
 Generate another is secondary → Advanced stays collapsed.
