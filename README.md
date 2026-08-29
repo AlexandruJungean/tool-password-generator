@@ -3,10 +3,10 @@
 A planned local password generator. Strong defaults on the first viewport.
 Nothing leaves the browser.
 
-**Planned URL:** <https://password.alexjungean.com>
+**URL:** <https://password.alexjungean.com>
 **Local WSL path:** `~/projects/tool-password-generator`
 **GitHub:** `git@github.com:AlexandruJungean/tool-password-generator.git`
-**Status:** Phase 1 generate-and-copy slice implemented locally; production not live
+**Status:** production live; generate-and-copy slice on the password subdomain
 
 > Generate a strong password. Copy it. Leave.
 

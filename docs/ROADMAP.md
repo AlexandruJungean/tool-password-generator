@@ -11,7 +11,7 @@
 
 - [x] Client generator + Copy
 - [x] Advanced policy + passphrase
-- [ ] `password.alexjungean.com`
+- [x] `password.alexjungean.com`
 
 ## Later
 

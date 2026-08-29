@@ -1,7 +1,8 @@
 # Current state
 
 **Date:** 2026-08-29
-**Stage:** Phase 1 generate-and-copy slice is implemented locally; production is not live
+**Stage:** Production is live on the password subdomain
+**Next action:** Search Console for `password.alexjungean.com`; do not list a dead Open link — the app is live, so it can be added to alexjungean.com/tools when you ask
 
 | Item | Status |
 |---|---|
@@ -10,12 +11,55 @@
 | origin | `git@github.com:AlexandruJungean/tool-password-generator.git` |
 | Suite chrome | copied from `tool-compression` |
 | App | Next.js static export; `/` generates and copies in the browser |
-| Generator | `crypto.getRandomValues` + rejection sampling; unit-tested |
-| Advanced | collapsed; length, classes, ambiguous, passphrase |
-| Legal | `/privacy`, `/terms`, `/cookies`, `/legal` |
-| Netlify / DNS | not provisioned |
-| Production URL | planned `https://password.alexjungean.com` |
+| Netlify site | `password-alexjungean` (`376001ea-c5ef-47c1-be58-c58acaa9fa6f`) |
+| Production URL | `https://password.alexjungean.com` |
+| Default Netlify URL | `https://password-alexjungean.netlify.app` |
+| Published deploy | `6a933b9e5948c8230f36d438` (exact local `out/`, no Netlify rebuild) |
+| Git-triggered builds | not connected |
+| GitHub Actions | not added |
+| Supabase / R2 | not provisioned |
 
-Lint, typecheck, unit/component tests, and `npm run build` pass. Playwright e2e is written but needs a local Chromium + WSL libs install. A static server is available at `http://127.0.0.1:3000` after `npm run build && npm start`.
+The live site is a restore of the smoked draft, not a second upload and not a
+host rebuild. The exact-artifact steps are in `docs/DEPLOYMENT.md`.
 
-Next: Phase 3 (`password.alexjungean.com`) after a Netlify site exists. Do not list a dead Open link on alexjungean.com/tools until the app is live.
+## Production evidence
+
+| Check | Result |
+|---|---|
+| Draft smoke | pass — `https://6a933b9e5948c8230f36d438--password-alexjungean.netlify.app` |
+| Restore of that deploy ID | published 2026-08-29T20:10:19Z |
+| `https://password.alexjungean.com` smoke | pass |
+| `https://password-alexjungean.netlify.app` smoke | pass |
+| HTTP → HTTPS | 301 to `https://password.alexjungean.com/` |
+| TLS | existing `*.alexjungean.com` certificate |
+| Security headers | CSP, `nosniff`, `X-Frame-Options: DENY` present |
+| Indexing | pages are indexable; `robots.txt` allows `/` and points to `sitemap.xml` |
+| Sitemap | `https://password.alexjungean.com/sitemap.xml` (`/`, `/privacy`, `/terms`, `/cookies`, `/legal`) |
+| Legal routes | `/privacy`, `/terms`, `/cookies`, `/legal` return 200 |
+| Generated secret in HTML | not present (placeholder only; CSPRNG runs in the browser) |
+
+Smoke is HTTP-only: no script execution and no generated secret in requests.
+
+## Exact-artifact path used
+
+1. `npm run build` locally → `out/`
+2. `netlify deploy --dir=out --no-build --site password-alexjungean` (draft)
+3. `POST /api/v1/sites/{site_id}/deploys/{deploy_id}/restore`
+4. Assign `password.alexjungean.com` on the dedicated site (Netlify DNS already managed the apex)
+
+## Local checks (2026-08-29)
+
+| Command | Result |
+|---|---|
+| `npm run lint` | pass |
+| `npm run typecheck` | pass |
+| `npm test` | 9 files, 23 tests pass |
+| `npm run build` | pass — `out/` includes `_headers` and the four legal routes |
+| `npm run test:e2e` | written; local Chromium/WSL libs not installed in this session |
+
+## Open gates
+
+1. Search Console for `password.alexjungean.com` (external; sitemap is already at `/sitemap.xml`)
+2. Add the live tool to `https://alexjungean.com/tools` when you ask
+3. Playwright e2e against a local Chromium + WSL sysroot
+4. GitHub workflows — not authorized

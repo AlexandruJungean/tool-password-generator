@@ -2,7 +2,7 @@
 
 **Repository:** `tool-password-generator`
 **Production domain:** `https://password.alexjungean.com`
-**Status:** Phase 1 generate-and-copy slice implemented locally; production not live
+**Status:** production live at https://password.alexjungean.com
 **Updated:** 2026-08-29
 
 ## 1. Product decision
