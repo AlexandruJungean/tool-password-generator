@@ -28,10 +28,14 @@ describe("PasswordApp", () => {
       expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Hide" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
     expect(screen.getByTestId("generated-secret").textContent).toBe("•".repeat(20));
-    fireEvent.click(screen.getByRole("button", { name: "Show" }));
-    expect(screen.getByTestId("generated-secret").textContent?.trim().length).toBe(20);
+    fireEvent.click(screen.getByRole("button", { name: /^(Copy|Copied)$/ }));
+    await waitFor(() => {
+      expect(writeText).toHaveBeenLastCalledWith(secret);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(screen.getByTestId("generated-secret").textContent?.trim()).toBe(secret);
 
     fireEvent.click(screen.getByRole("button", { name: "Generate another" }));
     await waitFor(() => {

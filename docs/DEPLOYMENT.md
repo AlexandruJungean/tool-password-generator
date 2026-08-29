@@ -39,6 +39,13 @@ npm start
 `npm start` serves `out/` with Netlify-style clean URLs, `404.html`, and
 `public/_headers`. It does not run Next.js.
 
+HTTP-only smoke (no script, no generated secret):
+
+```bash
+npm run smoke
+BASE_URL=https://<draft>--password-alexjungean.netlify.app npm run smoke
+```
+
 ## DNS
 
 `password.alexjungean.com` is a managed NETLIFY record on the `alexjungean.com`

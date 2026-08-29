@@ -2,7 +2,7 @@
 
 **Date:** 2026-08-29
 **Stage:** Production is live on the password subdomain
-**Next action:** click Verificați in Search Console, then submit `https://password.alexjungean.com/sitemap.xml`
+**Next action:** click Verificați in Search Console, then submit `https://password.alexjungean.com/sitemap.xml`. Hide/reveal is in the repo; production still serves the previous artifact until the next exact-artifact restore.
 
 | Item | Status |
 |---|---|
@@ -54,13 +54,14 @@ Smoke is HTTP-only: no script execution and no generated secret in requests.
 |---|---|
 | `npm run lint` | pass |
 | `npm run typecheck` | pass |
-| `npm test` | 9 files, 23 tests pass |
+| `npm test` | 9 files, 23 tests pass; Hide/Show plus copy-while-hidden added |
 | `npm run build` | pass — `out/` includes `_headers` and the four legal routes |
 | `npm run test:e2e` | written; local Chromium/WSL libs not installed in this session |
 
 ## Open gates
 
 1. Click **Verificați** in Search Console, then add `https://password.alexjungean.com/sitemap.xml`
-2. Add the live tool to `https://alexjungean.com/tools` when you ask
+2. Add Password to `https://alexjungean.com/tools` (needs a change in `alexandru-jungean-website`; SSH key was locked in this session)
 3. Playwright e2e against a local Chromium + WSL sysroot
 4. GitHub workflows — not authorized
+5. Exact-artifact restore after Hide/reveal if you want it live

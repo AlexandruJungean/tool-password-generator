@@ -39,7 +39,9 @@ export function PasswordApp() {
       <div className="rounded-lg bg-white/[0.03] p-4">
         <p
           data-testid="generated-secret"
-          className="break-all font-mono text-xl leading-relaxed text-text select-all"
+          className={`break-all font-mono text-xl leading-relaxed text-text ${
+            revealed ? "select-all" : "select-none"
+          }`}
         >
           {masked ?? "\u00a0"}
         </p>
@@ -55,6 +57,7 @@ export function PasswordApp() {
             type="button"
             data-testid="reveal-toggle"
             aria-pressed={revealed}
+            aria-label={revealed ? "Hide password" : "Show password"}
             onClick={() => setRevealed((current) => !current)}
             className="min-h-11 text-sm text-text-muted transition-colors hover:text-text"
           >

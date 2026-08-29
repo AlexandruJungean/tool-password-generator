@@ -14,7 +14,7 @@ XSS that reads the DOM secret, shoulder-surfing on a shared screen.
 - Password node is not an `<input type="password">` that browsers offer
   to save as the user's account password by accident. Use a read-only
   presentation plus an explicit Copy.
-- Optional later: Hide/reveal toggle for shoulder surfing
+- Hide/reveal toggle for shoulder surfing; Copy still writes the real secret
 
 ## Non-goals
 
