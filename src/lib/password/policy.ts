@@ -1,0 +1,94 @@
+export const AMBIGUOUS_CHARS = "0O1lI";
+
+export const MIN_LENGTH = 12;
+export const MAX_LENGTH = 64;
+export const DEFAULT_LENGTH = 20;
+export const DEFAULT_WORD_COUNT = 5;
+export const DEFAULT_SEPARATOR = "-";
+
+export const CHAR_CLASSES = {
+  upper: { id: "upper", label: "A–Z", chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZ" },
+  lower: { id: "lower", label: "a–z", chars: "abcdefghijklmnopqrstuvwxyz" },
+  digit: { id: "digit", label: "0–9", chars: "0123456789" },
+  symbol: { id: "symbol", label: "Symbols", chars: "!@#$%^&*()-_=+[]{};:,.<>?" },
+} as const;
+
+export type CharClassId = keyof typeof CHAR_CLASSES;
+export type GeneratorMode = "password" | "passphrase";
+
+export type PasswordPolicy = {
+  mode: GeneratorMode;
+  length: number;
+  classes: Record<CharClassId, boolean>;
+  excludeAmbiguous: boolean;
+  wordCount: number;
+  separator: string;
+};
+
+export const DEFAULT_POLICY: PasswordPolicy = {
+  mode: "password",
+  length: DEFAULT_LENGTH,
+  classes: { upper: true, lower: true, digit: true, symbol: true },
+  excludeAmbiguous: true,
+  wordCount: DEFAULT_WORD_COUNT,
+  separator: DEFAULT_SEPARATOR,
+};
+
+export function stripAmbiguous(chars: string, excludeAmbiguous: boolean): string {
+  if (!excludeAmbiguous) {
+    return chars;
+  }
+  return [...chars].filter((char) => !AMBIGUOUS_CHARS.includes(char)).join("");
+}
+
+export function enabledClassIds(policy: PasswordPolicy): CharClassId[] {
+  return (Object.keys(CHAR_CLASSES) as CharClassId[]).filter((id) => policy.classes[id]);
+}
+
+export function classAlphabet(id: CharClassId, excludeAmbiguous: boolean): string {
+  return stripAmbiguous(CHAR_CLASSES[id].chars, excludeAmbiguous);
+}
+
+export function policyAlphabet(policy: PasswordPolicy): string {
+  return enabledClassIds(policy)
+    .map((id) => classAlphabet(id, policy.excludeAmbiguous))
+    .join("");
+}
+
+export function clampLength(length: number): number {
+  if (!Number.isFinite(length)) {
+    return DEFAULT_LENGTH;
+  }
+  return Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, Math.round(length)));
+}
+
+export type PolicyIssue = "no-classes" | "empty-alphabet" | "length-too-short";
+
+export function policyIssue(policy: PasswordPolicy): PolicyIssue | null {
+  if (policy.mode === "passphrase") {
+    return policy.wordCount >= 1 ? null : "length-too-short";
+  }
+  const ids = enabledClassIds(policy);
+  if (ids.length === 0) {
+    return "no-classes";
+  }
+  const alphabet = policyAlphabet(policy);
+  if (alphabet.length === 0) {
+    return "empty-alphabet";
+  }
+  if (policy.length < ids.length) {
+    return "length-too-short";
+  }
+  return null;
+}
+
+export function isPolicyValid(policy: PasswordPolicy): boolean {
+  return policyIssue(policy) === null;
+}
+
+export function policyErrorMessage(issue: PolicyIssue): string {
+  if (issue === "no-classes" || issue === "empty-alphabet") {
+    return "Select at least one character class.";
+  }
+  return "Length is too short for the selected classes.";
+}

@@ -6,7 +6,7 @@ Nothing leaves the browser.
 **Planned URL:** <https://password.alexjungean.com>
 **Local WSL path:** `~/projects/tool-password-generator`
 **GitHub:** `git@github.com:AlexandruJungean/tool-password-generator.git`
-**Status:** planning/documentation scaffold; application code is not started
+**Status:** Phase 1 generate-and-copy slice implemented locally; production not live
 
 > Generate a strong password. Copy it. Leave.
 
@@ -50,8 +50,10 @@ No Supabase and no R2 in MVP. Git origin stays SSH.
 14. [docs/CURRENT-STATE.md](docs/CURRENT-STATE.md)
 
 ```bash
-cd ~/projects/tool-password-generator
-cursor .
+npm install
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run dev
 ```
-
-Paste `START-PROMPT.md` into a dedicated conversation to begin Phase 0.

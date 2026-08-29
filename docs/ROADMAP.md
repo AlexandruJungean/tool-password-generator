@@ -5,12 +5,12 @@
 - [x] Private repo `tool-password-generator`
 - [x] WSL folder `~/projects/tool-password-generator`
 - [x] Planning docs
-- [ ] Application scaffold
+- [x] Application scaffold
 
 ## Next
 
-- [ ] Client generator + Copy
-- [ ] Advanced policy + passphrase
+- [x] Client generator + Copy
+- [x] Advanced policy + passphrase
 - [ ] `password.alexjungean.com`
 
 ## Later

@@ -1,0 +1,58 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { PasswordApp } from "@/features/generator/PasswordApp";
+
+describe("PasswordApp", () => {
+  it("shows a password immediately, keeps Advanced closed, and copies", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    render(<PasswordApp />);
+
+    const secret = await waitFor(() => {
+      const node = screen.getByTestId("generated-secret");
+      const value = node.textContent?.trim() ?? "";
+      expect(value.length).toBe(20);
+      return value;
+    });
+
+    const advanced = screen.getByTestId("advanced");
+    expect(advanced).not.toHaveAttribute("open");
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith(secret);
+      expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Generate another" }));
+    await waitFor(() => {
+      const next = screen.getByTestId("generated-secret").textContent?.trim() ?? "";
+      expect(next.length).toBe(20);
+      expect(next).not.toBe(secret);
+    });
+  });
+
+  it("keeps the last password when no class is selected", async () => {
+    render(<PasswordApp />);
+    await waitFor(() => {
+      expect(screen.getByTestId("generated-secret").textContent?.trim().length).toBe(20);
+    });
+
+    fireEvent.click(screen.getByText("Advanced"));
+    fireEvent.click(screen.getByRole("checkbox", { name: "A–Z" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "a–z" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "0–9" }));
+    const lastValid = screen.getByTestId("generated-secret").textContent?.trim() ?? "";
+    expect(lastValid.length).toBe(20);
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Symbols" }));
+    expect(screen.getByTestId("policy-error")).toHaveTextContent(
+      "Select at least one character class.",
+    );
+    expect(screen.getByTestId("generated-secret").textContent?.trim()).toBe(lastValid);
+  });
+});
