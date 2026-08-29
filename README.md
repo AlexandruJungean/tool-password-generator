@@ -1,4 +1,4 @@
-# Password — Generator
+# Password Generator
 
 A planned local password generator. Strong defaults on the first viewport.
 Nothing leaves the browser.
@@ -14,11 +14,11 @@ Nothing leaves the browser.
 
 - Homepage shows a generated password immediately. No account, no form to
   start.
-- Primary action is **Copy**. Secondary is **Generate another**.
+- Primary action is **Copy password**, attached to the generated field.
 - Default: 20 characters, upper + lower + digits + symbols, ambiguous
   characters excluded (`0O1lI`).
 - Entropy comes from `crypto.getRandomValues` only. Never `Math.random`.
-- Advanced (collapsed): length, character classes, include/exclude ambiguous,
+- Options stay visible: length (6–128), character classes, exclude ambiguous,
   passphrase mode (wordlist).
 - No server route that receives or stores the password.
 - No password manager, vault, or sync.

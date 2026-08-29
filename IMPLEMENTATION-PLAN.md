@@ -18,7 +18,7 @@ checker in MVP.
 - Generate another without changing options.
 - Default policy: length 20; A–Z, a–z, 0–9, symbols; exclude `0 O 1 l I`.
 - Guarantee at least one character from each enabled class.
-- Collapsed Advanced: length slider (12–64), class toggles, ambiguous
+- Visible options: length slider (6–128), class toggles, ambiguous
   toggle, passphrase mode (5 words, separator `-`).
 - Honest entropy/strength hint from the actual policy, not a guess bar
   that ignores the options.
@@ -60,7 +60,7 @@ Copy `SiteHeader`, `SiteFooter`, `.page-shell`, tokens, and fonts from `tool-com
 
 ### Phase 1
 
-Next.js scaffold, homepage generate + copy, Advanced disclosure.
+Next.js scaffold, homepage generate + copy, visible options.
 
 ### Phase 2
 
@@ -72,7 +72,7 @@ Passphrase mode, strength copy, legal pages, footer tests.
 
 ## 7. Definition of done
 
-- First paint shows a password; Copy works; Advanced is closed.
+- First paint shows a password; Copy works; options stay visible.
 - Tests prove CSPRNG path and “one of each class”.
 - No network request contains the generated secret.
 - Footer contract passes. Lint, typecheck, tests, and build pass.

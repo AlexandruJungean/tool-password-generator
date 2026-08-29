@@ -5,7 +5,7 @@ Copy everything below the separator into a new Cursor conversation opened from
 
 ---
 
-You are implementing **Password (Generator)** in the private repository
+You are implementing **Password Generator** in the private repository
 `tool-password-generator` at `~/projects/tool-password-generator` in Ubuntu/WSL.
 
 Goal: Phase 0 / first generate-and-copy slice per `IMPLEMENTATION-PLAN.md`.
@@ -30,8 +30,8 @@ Hard constraints:
 - Other tools → `https://alexjungean.com/tools`
 - Follow `docs/SHARED-SUITE.md` and `docs/UX-AND-INTERACTION.md`
 
-Approved MVP: page load generates a strong password → Copy is primary →
-Generate another is secondary → Advanced stays collapsed.
+Approved MVP: page load generates a strong password → Copy password is
+primary and attached to the field → options stay visible.
 
 Inspect the repo before editing. Update `docs/CURRENT-STATE.md`. Do not
 commit unless I ask.

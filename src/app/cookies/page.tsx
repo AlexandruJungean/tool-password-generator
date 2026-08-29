@@ -11,7 +11,7 @@ import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Cookie Policy",
-  description: "Password does not set first-party cookies or analytics storage.",
+  description: "Password Generator does not set first-party cookies or analytics storage.",
   alternates: { canonical: "/cookies" },
 };
 
@@ -20,7 +20,7 @@ export default function CookiesPage() {
     <LegalDocument
       path="/cookies"
       title="Cookie Policy"
-      description="This policy explains cookies and similar technologies for Password under GDPR and Romanian Law no. 506/2004."
+      description="This policy explains cookies and similar technologies for Password Generator under GDPR and Romanian Law no. 506/2004."
     >
       <div lang="en" className="space-y-10">
         <LegalArticle id="en-who" title="1. Who we are">
@@ -33,7 +33,7 @@ export default function CookiesPage() {
 
         <LegalArticle id="en-sets" title="2. Cookies this Service sets">
           <LegalTable
-            caption="Cookie inventory for Password application code"
+            caption="Cookie inventory for Password Generator application code"
             headers={["Name", "Type", "Purpose", "Duration", "Consent"]}
             rows={[
               [

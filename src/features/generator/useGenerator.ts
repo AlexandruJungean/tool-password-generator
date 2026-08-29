@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { copyText } from "@/lib/clipboard";
 import {
+  clampLength,
   DEFAULT_POLICY,
   generateSecret,
   isPolicyValid,
@@ -46,7 +47,8 @@ export function useGenerator() {
   const setPolicy = useCallback(
     (patch: Partial<PasswordPolicy> | ((current: PasswordPolicy) => PasswordPolicy)) => {
       setPolicyState((current) => {
-        const next = typeof patch === "function" ? patch(current) : { ...current, ...patch };
+        const drafted = typeof patch === "function" ? patch(current) : { ...current, ...patch };
+        const next = { ...drafted, length: clampLength(drafted.length) };
         if (isPolicyValid(next)) {
           setSecret(generateSecret(next));
           setState("ready");

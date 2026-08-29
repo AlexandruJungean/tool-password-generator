@@ -9,11 +9,11 @@ import {
 } from "@/lib/password";
 import { useGenerator } from "./useGenerator";
 
-const primaryButtonClass =
-  "min-h-11 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-background-deep transition-colors hover:bg-brand-light disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+const iconButtonClass =
+  "grid h-11 w-11 shrink-0 place-items-center rounded-md text-text-muted transition-colors hover:bg-white/[0.06] hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
-const secondaryButtonClass =
-  "min-h-11 rounded-lg border border-white/[0.12] px-4 py-2 text-sm text-text-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+const copyButtonClass =
+  "min-h-11 shrink-0 rounded-md bg-brand px-4 text-sm font-semibold text-background-deep transition-colors hover:bg-brand-light disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 export function PasswordApp() {
   const generator = useGenerator();
@@ -33,54 +33,57 @@ export function PasswordApp() {
   const passphrase = generator.policy.mode === "passphrase";
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6">
       <p className="text-sm text-text-secondary">Generate a strong password. Copy it. Leave.</p>
 
-      <div className="rounded-lg bg-white/[0.03] p-4">
-        <p
-          data-testid="generated-secret"
-          className={`break-all font-mono text-xl leading-relaxed text-text ${
-            revealed ? "select-all" : "select-none"
-          }`}
-        >
-          {masked ?? "\u00a0"}
-        </p>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          {generator.strength ? (
-            <p data-testid="strength-hint" className="text-xs text-text-muted">
-              {generator.strength}
-            </p>
-          ) : (
-            <span />
-          )}
-          <button
-            type="button"
-            data-testid="reveal-toggle"
-            aria-pressed={revealed}
-            aria-label={revealed ? "Hide password" : "Show password"}
-            onClick={() => setRevealed((current) => !current)}
-            className="min-h-11 text-sm text-text-muted transition-colors hover:text-text"
+      <div>
+        <div className="flex flex-col rounded-lg border-2 border-white/20 bg-background-deep transition-colors focus-within:border-brand md:flex-row md:items-center">
+          <p
+            data-testid="generated-secret"
+            className={`min-w-0 flex-1 break-all px-4 py-4 font-mono text-xl leading-relaxed text-text md:py-5 ${
+              revealed ? "select-all" : "select-none"
+            }`}
           >
-            {revealed ? "Hide" : "Show"}
-          </button>
+            {masked ?? "\u00a0"}
+          </p>
+          <div className="flex shrink-0 items-center justify-end gap-1 border-t border-white/10 px-2 py-2 md:border-t-0 md:pr-3">
+            <button
+              type="button"
+              data-testid="reveal-toggle"
+              aria-pressed={revealed}
+              aria-label={revealed ? "Hide password" : "Show password"}
+              onClick={() => setRevealed((current) => !current)}
+              className={iconButtonClass}
+            >
+              {revealed ? <EyeOffIcon /> : <EyeIcon />}
+            </button>
+            <button
+              type="button"
+              aria-label="Generate another"
+              onClick={generator.regenerate}
+              className={iconButtonClass}
+            >
+              <RefreshIcon />
+            </button>
+            <button
+              ref={copyRef}
+              type="button"
+              aria-label={generator.state === "copied" ? "Copied" : "Copy password"}
+              onClick={() => {
+                void generator.copy();
+              }}
+              disabled={!generator.secret}
+              className={copyButtonClass}
+            >
+              {generator.state === "copied" ? "Copied" : "Copy password"}
+            </button>
+          </div>
         </div>
-      </div>
-
-      <div className="flex flex-wrap gap-3">
-        <button
-          ref={copyRef}
-          type="button"
-          onClick={() => {
-            void generator.copy();
-          }}
-          disabled={!generator.secret}
-          className={primaryButtonClass}
-        >
-          {generator.state === "copied" ? "Copied" : "Copy"}
-        </button>
-        <button type="button" onClick={generator.regenerate} className={secondaryButtonClass}>
-          Generate another
-        </button>
+        {generator.strength ? (
+          <p data-testid="strength-hint" className="mt-2 text-right text-xs text-text-muted">
+            {generator.strength}
+          </p>
+        ) : null}
       </div>
 
       <p role="status" aria-live="polite" className="sr-only">
@@ -100,64 +103,66 @@ export function PasswordApp() {
         </p>
       ) : null}
 
-      <details className="rounded-lg bg-white/[0.03] px-3 py-2 text-sm" data-testid="advanced">
-        <summary className="min-h-11 cursor-pointer font-medium text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
-          Advanced
-        </summary>
-        <div className="mt-3 space-y-4">
-          <label className="flex items-center gap-3 text-sm text-text">
-            <input
-              type="checkbox"
-              checked={passphrase}
-              onChange={(event) =>
-                generator.setPolicy({ mode: event.target.checked ? "passphrase" : "password" })
-              }
-            />
-            Passphrase mode
-          </label>
-
+      <div
+        data-testid="options"
+        className="rounded-lg border border-white/[0.08] bg-white/[0.03] p-5 md:p-6"
+      >
+        <div className="space-y-5">
           {passphrase ? (
-            <p className="text-xs text-text-muted">
+            <p className="text-sm text-text-muted">
               Five words from a local wordlist, separated by a hyphen.
             </p>
           ) : (
             <>
-              <label className="flex flex-col gap-1 text-sm font-semibold text-text">
-                Length
-                <span className="text-xs font-normal text-text-muted">{generator.policy.length}</span>
-                <input
-                  type="range"
-                  min={MIN_LENGTH}
-                  max={MAX_LENGTH}
-                  value={generator.policy.length}
-                  aria-label="Length"
-                  onChange={(event) =>
-                    generator.setPolicy({ length: Number(event.target.value) })
-                  }
-                  className="w-full accent-brand"
-                />
-              </label>
+              <div className="grid gap-2 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-center">
+                <label htmlFor="password-length" className="text-sm font-semibold text-text">
+                  Password length{" "}
+                  <span data-testid="length-value" className="font-normal tabular-nums text-text-muted">
+                    {generator.policy.length}
+                  </span>
+                </label>
+                <div>
+                  <input
+                    id="password-length"
+                    type="range"
+                    min={MIN_LENGTH}
+                    max={MAX_LENGTH}
+                    value={generator.policy.length}
+                    aria-label="Password length"
+                    onChange={(event) =>
+                      generator.setPolicy({ length: Number(event.target.value) })
+                    }
+                    className="h-11 w-full accent-brand"
+                  />
+                  <div className="flex justify-between text-xs tabular-nums text-text-muted">
+                    <span>{MIN_LENGTH}</span>
+                    <span>{MAX_LENGTH}</span>
+                  </div>
+                </div>
+              </div>
 
-              <fieldset className="space-y-2">
-                <legend className="text-sm font-semibold text-text">Character classes</legend>
-                {(Object.keys(CHAR_CLASSES) as CharClassId[]).map((id) => (
-                  <label key={id} className="flex items-center gap-3 text-sm text-text">
-                    <input
-                      type="checkbox"
-                      checked={generator.policy.classes[id]}
-                      onChange={(event) =>
-                        generator.setPolicy((current) => ({
-                          ...current,
-                          classes: { ...current.classes, [id]: event.target.checked },
-                        }))
-                      }
-                    />
-                    {CHAR_CLASSES[id].label}
-                  </label>
-                ))}
+              <fieldset>
+                <legend className="mb-3 text-sm font-semibold text-text">Characters used</legend>
+                <div className="flex flex-wrap gap-x-6 gap-y-3">
+                  {(Object.keys(CHAR_CLASSES) as CharClassId[]).map((id) => (
+                    <label key={id} className="flex min-h-11 items-center gap-2 text-sm text-text">
+                      <input
+                        type="checkbox"
+                        checked={generator.policy.classes[id]}
+                        onChange={(event) =>
+                          generator.setPolicy((current) => ({
+                            ...current,
+                            classes: { ...current.classes, [id]: event.target.checked },
+                          }))
+                        }
+                      />
+                      {CHAR_CLASSES[id].label}
+                    </label>
+                  ))}
+                </div>
               </fieldset>
 
-              <label className="flex items-center gap-3 text-sm text-text">
+              <label className="flex min-h-11 items-center gap-3 text-sm text-text">
                 <input
                   type="checkbox"
                   checked={generator.policy.excludeAmbiguous}
@@ -169,8 +174,61 @@ export function PasswordApp() {
               </label>
             </>
           )}
+
+          <label className="flex min-h-11 items-center gap-3 text-sm text-text">
+            <input
+              type="checkbox"
+              checked={passphrase}
+              onChange={(event) =>
+                generator.setPolicy({ mode: event.target.checked ? "passphrase" : "password" })
+              }
+            />
+            Passphrase mode
+          </label>
         </div>
-      </details>
+      </div>
     </div>
+  );
+}
+
+function RefreshIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none">
+      <path
+        d="M4.5 12a7.5 7.5 0 0 1 12.4-5.7L19 4v6h-6l2.1-2.1A5.5 5.5 0 1 0 17.5 12"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function EyeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none">
+      <path
+        d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function EyeOffIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none">
+      <path
+        d="M3 3l18 18M9.5 9.7A3 3 0 0 0 14.3 14.5M7.1 7.3C5 8.6 3.5 10.5 2.5 12c0 0 3.5 6.5 9.5 6.5 1.6 0 3.1-.4 4.3-1.1M10.2 5.7C10.8 5.6 11.4 5.5 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3.1 3.7"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

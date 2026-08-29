@@ -11,7 +11,7 @@ import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Legal Notice",
-  description: "Operator identification for Password under Romanian e-commerce rules.",
+  description: "Operator identification for Password Generator under Romanian e-commerce rules.",
   alternates: { canonical: "/legal" },
 };
 

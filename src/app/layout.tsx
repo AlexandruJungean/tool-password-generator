@@ -33,6 +33,19 @@ export const metadata: Metadata = {
   applicationName: PRODUCT_NAME,
   authors: [{ name: "Alexandru Jungean", url: "https://alexjungean.com" }],
   creator: "Alexandru Jungean",
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: PRODUCT_NAME,
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },

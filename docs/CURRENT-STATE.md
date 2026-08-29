@@ -2,7 +2,7 @@
 
 **Date:** 2026-08-29
 **Stage:** Production is live on the password subdomain
-**Next action:** click Verificați in Search Console, then submit `https://password.alexjungean.com/sitemap.xml`. Hide/reveal is in the repo; production still serves the previous artifact until the next exact-artifact restore.
+**Next action:** click Verificați in Search Console, then submit `https://password.alexjungean.com/sitemap.xml`. Local artifact now uses the Password Generator name, 6–128 length, and the visible-options layout; production still serves the previous restore until the next exact-artifact deploy.
 
 | Item | Status |
 |---|---|
@@ -54,9 +54,9 @@ Smoke is HTTP-only: no script execution and no generated secret in requests.
 |---|---|
 | `npm run lint` | pass |
 | `npm run typecheck` | pass |
-| `npm test` | 9 files, 23 tests pass; Hide/Show plus copy-while-hidden added |
+| `npm test` | 9 files, 24 tests pass |
 | `npm run build` | pass — `out/` includes `_headers` and the four legal routes |
-| `npm run test:e2e` | 6 passed (Chromium + existing WSL sysroot on `LD_LIBRARY_PATH`) |
+| `npm run test:e2e` | 6 passed |
 | `npm run smoke` | pass against `https://password.alexjungean.com` |
 
 ## Open gates

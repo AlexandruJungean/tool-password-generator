@@ -3,6 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   AMBIGUOUS_CHARS,
   DEFAULT_POLICY,
+  MAX_LENGTH,
+  MIN_LENGTH,
+  clampLength,
   generatePassword,
   generateSecret,
   policyAlphabet,
@@ -79,6 +82,16 @@ describe("generatePassword", () => {
         classes: { upper: false, lower: false, digit: false, symbol: false },
       }),
     ).toThrow("INVALID_POLICY");
+  });
+});
+
+describe("clampLength", () => {
+  it("keeps passwords between 6 and 128 characters", () => {
+    expect(MIN_LENGTH).toBe(6);
+    expect(MAX_LENGTH).toBe(128);
+    expect(clampLength(5)).toBe(6);
+    expect(clampLength(20)).toBe(20);
+    expect(clampLength(200)).toBe(128);
   });
 });
 

@@ -1,4 +1,4 @@
-Self-hosted fonts for Password.
+Self-hosted fonts for Password Generator.
 
 Clash Display (weights 500 Medium, 600 Semibold)
   Source: Fontshare / Indian Type Foundry complete desktop+web package

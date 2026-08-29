@@ -21,7 +21,7 @@ Production is live. Add Password to the **Use them now** list on
 ```html
 <a href="https://password.alexjungean.com" target="_blank" rel="noopener noreferrer" class="tools-row">
   <div class="tools-row-copy">
-    <div class="tools-row-name">Password</div>
+    <div class="tools-row-name">Password Generator</div>
     <p class="tools-row-desc">Generate a strong password in this browser and copy it. Nothing is uploaded.</p>
   </div>
   <span class="tools-row-action">Open</span>

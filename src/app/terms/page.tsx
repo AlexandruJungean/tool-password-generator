@@ -10,7 +10,7 @@ import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
-  description: "Acceptable use and warranty terms for Password.",
+  description: "Acceptable use and warranty terms for Password Generator.",
   alternates: { canonical: "/terms" },
 };
 
@@ -19,7 +19,7 @@ export default function TermsPage() {
     <LegalDocument
       path="/terms"
       title="Terms of Use"
-      description="These Terms govern access to Password. They include acceptable use, disclaimers, and liability limits that respect mandatory consumer law."
+      description="These Terms govern access to Password Generator. They include acceptable use, disclaimers, and liability limits that respect mandatory consumer law."
     >
       <div lang="en" className="space-y-10">
         <LegalArticle id="en-agreement" title="1. Agreement">

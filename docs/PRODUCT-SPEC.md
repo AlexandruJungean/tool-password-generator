@@ -1,6 +1,6 @@
 # Product specification
 
-**Working name:** Password
+**Working name:** Password Generator
 **Repo name:** `tool-password-generator`
 **Domain:** `https://password.alexjungean.com`
 
@@ -14,7 +14,7 @@ Generate a strong password or passphrase in the browser and copy it.
 
 1. Land on `/`. A password is already there.
 2. Copy. Or generate another.
-3. Open Advanced only if the default is not what they need.
+3. Change length or character classes if the default is not what they need.
 
 ## Default policy
 

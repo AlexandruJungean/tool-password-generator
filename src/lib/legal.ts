@@ -1,5 +1,5 @@
 export const LEGAL = {
-  productName: "Password",
+  productName: "Password Generator",
   serviceUrl: "https://password.alexjungean.com",
   operatorLegalName: "Jungean-Herman Marius-Alexandru",
   operatorPublicName: "Alexandru Jungean",

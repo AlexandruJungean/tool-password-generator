@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { PasswordApp } from "@/features/generator/PasswordApp";
 
 describe("PasswordApp", () => {
-  it("shows a password immediately, keeps Advanced closed, and copies", async () => {
+  it("shows a password immediately, keeps options visible, and copies", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
@@ -19,10 +19,13 @@ describe("PasswordApp", () => {
       return value;
     });
 
-    const advanced = screen.getByTestId("advanced");
-    expect(advanced).not.toHaveAttribute("open");
+    const length = screen.getByRole("slider", { name: "Password length" });
+    expect(length).toHaveAttribute("min", "6");
+    expect(length).toHaveAttribute("max", "128");
+    expect(screen.getByRole("checkbox", { name: "A–Z" })).toBeVisible();
+    expect(screen.queryByText("Advanced")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copy password" }));
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith(secret);
       expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
@@ -30,7 +33,7 @@ describe("PasswordApp", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
     expect(screen.getByTestId("generated-secret").textContent).toBe("•".repeat(20));
-    fireEvent.click(screen.getByRole("button", { name: /^(Copy|Copied)$/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Copy password|Copied)$/ }));
     await waitFor(() => {
       expect(writeText).toHaveBeenLastCalledWith(secret);
     });
@@ -51,7 +54,6 @@ describe("PasswordApp", () => {
       expect(screen.getByTestId("generated-secret").textContent?.trim().length).toBe(20);
     });
 
-    fireEvent.click(screen.getByText("Advanced"));
     fireEvent.click(screen.getByRole("checkbox", { name: "A–Z" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "a–z" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "0–9" }));

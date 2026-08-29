@@ -1,7 +1,7 @@
 export const AMBIGUOUS_CHARS = "0O1lI";
 
-export const MIN_LENGTH = 12;
-export const MAX_LENGTH = 64;
+export const MIN_LENGTH = 6;
+export const MAX_LENGTH = 128;
 export const DEFAULT_LENGTH = 20;
 export const DEFAULT_WORD_COUNT = 5;
 export const DEFAULT_SEPARATOR = "-";

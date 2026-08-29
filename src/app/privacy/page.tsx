@@ -12,7 +12,7 @@ import { LEGAL } from "@/lib/legal";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How Password handles personal data. Generated secrets stay in this browser. There is no upload or analytics event with a password.",
+    "How Password Generator handles personal data. Generated secrets stay in this browser. There is no upload or analytics event with a password.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -21,7 +21,7 @@ export default function PrivacyPage() {
     <LegalDocument
       path="/privacy"
       title="Privacy Policy"
-      description="This notice explains who operates Password, what personal data is processed when you use the public site, and what never leaves your device."
+      description="This notice explains who operates Password Generator, what personal data is processed when you use the public site, and what never leaves your device."
     >
       <div lang="en" className="space-y-10">
         <LegalArticle id="en-who" title="1. Who we are">

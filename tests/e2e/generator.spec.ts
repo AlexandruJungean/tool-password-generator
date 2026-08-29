@@ -2,20 +2,25 @@ import { expect, test } from "@playwright/test";
 
 test("first paint can copy and generate another", async ({ page }) => {
   await page.goto("/");
+  await expect(page).toHaveTitle("Password Generator - Tool - by Alexandru Jungean");
   const secret = page.getByTestId("generated-secret");
-  await expect(secret).toHaveText(/\S{12,}/);
+  await expect(secret).toHaveText(/\S{6,}/);
   const first = (await secret.innerText()).trim();
   expect(first.length).toBe(20);
 
-  await expect(page.getByTestId("advanced")).not.toHaveAttribute("open");
-  await expect(page.getByRole("button", { name: "Copy" })).toBeFocused();
+  const length = page.getByRole("slider", { name: "Password length" });
+  await expect(length).toHaveAttribute("min", "6");
+  await expect(length).toHaveAttribute("max", "128");
+  await expect(page.getByRole("checkbox", { name: "A–Z", exact: true })).toBeVisible();
+  await expect(page.getByText("Advanced")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Copy password" })).toBeFocused();
 
-  await page.getByRole("button", { name: "Copy" }).click();
+  await page.getByRole("button", { name: "Copy password" }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
 
   await page.getByRole("button", { name: "Hide password" }).click();
   await expect(secret).toHaveText("•".repeat(20));
-  await page.getByRole("button", { name: /^(Copy|Copied)$/ }).click();
+  await page.getByRole("button", { name: /^(Copy password|Copied)$/ }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
   await page.getByRole("button", { name: "Show password" }).click();
   await expect(secret).toHaveText(first);

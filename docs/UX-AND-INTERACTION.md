@@ -9,25 +9,24 @@ Use `SiteHeader` + `main.page-shell` + `SiteFooter` from `tool-compression`. Con
 
 ## Objective
 
-**Open page → copy a strong password.** Advanced stays out of the way.
+**Open page → copy a strong password.** Options stay visible.
 
 ## First viewport
 
 ```text
 Compact header
 H1 + one-line promise
-Generated password (mono, selectable)
-Copy (primary)
-Generate another (secondary)
-Collapsed Advanced
+Password field with Hide, Generate another, and Copy password
+Strength hint
+Visible options: length, classes, ambiguous, passphrase
 ```
 
-Focus the Copy button after first generation, not a hidden settings panel.
+Focus Copy password after first generation.
 Do not require a click before the first password exists.
 
-## Advanced (closed)
+## Options
 
-- Length
+- Length (6–128)
 - A–Z / a–z / 0–9 / symbols
 - Exclude ambiguous
 - Passphrase mode
@@ -43,5 +42,5 @@ Copied feedback lasts about 1.5s and must be available to assistive tech.
 
 ## Release acceptance
 
-Password visible without a click; Copy is the main CTA; Advanced closed;
-keyboard can copy and regenerate; footer contract.
+Password visible without a click; Copy password is the main CTA; options
+visible; keyboard can copy and regenerate; footer contract.
