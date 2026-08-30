@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type Ref } from "react";
-import { breachLine, COPY, detectLocale, type Locale } from "@/lib/copy";
+import { breachLine, COPY } from "@/lib/copy";
 import {
   CHAR_CLASSES,
   matchingPreset,
@@ -41,45 +41,42 @@ function secretNode(testId: string): HTMLElement | null {
 }
 
 function liveRegionCopy(
-  locale: Locale,
   state: ReturnType<typeof useGenerator>["state"],
   breaches: BreachState[],
 ): string {
-  const t = COPY[locale];
   const parts: string[] = [];
   if (state === "copied") {
-    parts.push(t.liveCopied);
+    parts.push(COPY.liveCopied);
   }
   if (state === "regenerated") {
-    parts.push(t.liveRegenerated);
+    parts.push(COPY.liveRegenerated);
   }
   for (const [index, entry] of breaches.entries()) {
     if (index === 0) {
       continue;
     }
-    const line = breachLine(locale, entry);
+    const line = breachLine(entry);
     if (line && (entry.status === "found" || entry.status === "error" || entry.status === "clean")) {
-      parts.push(t.livePassword(index + 1, line));
+      parts.push(COPY.livePassword(index + 1, line));
     }
   }
   return parts.join(" ");
 }
 
-function presetLabel(locale: Locale, id: PresetId): string {
-  const t = COPY[locale];
+function presetLabel(id: PresetId): string {
   if (id === "bank") {
-    return t.presetBank;
+    return COPY.presetBank;
   }
   if (id === "pin") {
-    return t.presetPin;
+    return COPY.presetPin;
   }
   if (id === "wifi") {
-    return t.presetWifi;
+    return COPY.presetWifi;
   }
   if (id === "alphanumeric") {
-    return t.presetAlphanumeric;
+    return COPY.presetAlphanumeric;
   }
-  return t.presetDefault;
+  return COPY.presetDefault;
 }
 
 export function PasswordApp() {
@@ -87,21 +84,12 @@ export function PasswordApp() {
   const copyRef = useRef<HTMLButtonElement>(null);
   const didFocus = useRef(false);
   const [hidden, setHidden] = useState(false);
-  const [locale, setLocale] = useState<Locale>("en");
   const extras = generator.secrets.slice(1);
   const revealed = !hidden;
   const checking = generator.breaches.some((entry) => entry.status === "checking");
   const anyFound = generator.breaches.some((entry) => entry.status === "found");
   const activePreset = matchingPreset(generator.policy);
-  const t = COPY[locale];
   const passphrase = generator.policy.mode === "passphrase";
-
-  useLayoutEffect(() => {
-    /* Locale follows the browser after hydrate; no storage. */
-    /* eslint-disable react-hooks/set-state-in-effect -- navigator is client-only */
-    setLocale(detectLocale());
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
 
   useLayoutEffect(() => {
     if (generator.secret && !didFocus.current) {
@@ -111,31 +99,8 @@ export function PasswordApp() {
   }, [generator.secret]);
 
   return (
-    <div lang={locale} className="mx-auto w-full max-w-5xl space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="text-sm text-text-secondary">{t.promise}</p>
-        <div
-          role="group"
-          aria-label={t.language}
-          className="flex shrink-0 gap-1"
-        >
-          {(["en", "ro"] as const).map((code) => (
-            <button
-              key={code}
-              type="button"
-              aria-pressed={locale === code}
-              onClick={() => setLocale(code)}
-              className={`min-h-11 min-w-11 rounded-md px-3 text-sm font-semibold uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
-                locale === code
-                  ? "bg-white/10 text-text"
-                  : "text-text-muted hover:text-text"
-              }`}
-            >
-              {code}
-            </button>
-          ))}
-        </div>
-      </div>
+    <div className="mx-auto w-full max-w-5xl space-y-6">
+      <p className="text-sm text-text-secondary">{COPY.promise}</p>
 
       <div>
         <div className="flex flex-col rounded-lg border-2 border-white/20 bg-background-deep transition-colors focus-within:border-brand md:flex-row md:items-center">
@@ -149,11 +114,11 @@ export function PasswordApp() {
           </p>
           <SecretActions
             revealed={revealed}
-            hideLabel={t.hide}
-            showLabel={t.show}
-            regenerateLabel={t.regenerate}
-            copyLabel={t.copy}
-            copiedLabel={t.copied}
+            hideLabel={COPY.hide}
+            showLabel={COPY.show}
+            regenerateLabel={COPY.regenerate}
+            copyLabel={COPY.copy}
+            copiedLabel={COPY.copied}
             copied={generator.copiedIndex === 0}
             copyDisabled={!generator.secret}
             copyRef={copyRef}
@@ -176,7 +141,7 @@ export function PasswordApp() {
               disabled={!generator.secret || checking}
               className={secondaryButtonClass}
             >
-              {checking ? t.checking : t.checkBreaches}
+              {checking ? COPY.checking : COPY.checkBreaches}
             </button>
             {anyFound ? (
               <button
@@ -185,31 +150,31 @@ export function PasswordApp() {
                 onClick={generator.regenerate}
                 className={copyButtonClass}
               >
-                {t.foundGenerate}
+                {COPY.foundGenerate}
               </button>
             ) : null}
           </div>
           {generator.bits !== null && generator.band ? (
             <p data-testid="strength-hint" className="text-xs text-text-muted">
-              {t.strength(generator.bits, generator.band)}
+              {COPY.strength(generator.bits, generator.band)}
             </p>
           ) : null}
         </div>
         <p data-testid="hibp-note" className="mt-2 text-xs text-text-muted">
-          {t.hibpNote}
+          {COPY.hibpNote}
         </p>
         {generator.passphraseWarning ? (
           <p data-testid="passphrase-warning" className="mt-2 text-sm text-text-secondary" role="status">
-            {t.passphraseWarn}
+            {COPY.passphraseWarn}
           </p>
         ) : null}
-        {breachLine(locale, generator.breaches[0]) ? (
+        {breachLine( generator.breaches[0]) ? (
           <p
             data-testid="breach-result-0"
             className={`mt-2 text-sm ${breachResultClass(generator.breaches[0])}`}
             role="status"
           >
-            {breachLine(locale, generator.breaches[0])}
+            {breachLine( generator.breaches[0])}
           </p>
         ) : null}
       </div>
@@ -232,23 +197,23 @@ export function PasswordApp() {
                   <div className="flex shrink-0 items-center justify-end border-t border-white/10 px-2 py-2 md:border-t-0 md:pr-3">
                     <button
                       type="button"
-                      aria-label={generator.copiedIndex === index ? t.copied : t.copyNth(index + 1)}
+                      aria-label={generator.copiedIndex === index ? COPY.copied : COPY.copyNth(index + 1)}
                       onClick={() => {
                         void generator.copy(index, secretNode(`generated-secret-${index}`));
                       }}
                       className={copyButtonClass}
                     >
-                      {generator.copiedIndex === index ? t.copied : t.copyShort}
+                      {generator.copiedIndex === index ? COPY.copied : COPY.copyShort}
                     </button>
                   </div>
                 </div>
-                {breachLine(locale, generator.breaches[index]) ? (
+                {breachLine( generator.breaches[index]) ? (
                   <p
                     data-testid={`breach-result-${index}`}
                     className={`text-sm ${breachResultClass(generator.breaches[index])}`}
                     role="status"
                   >
-                    {breachLine(locale, generator.breaches[index])}
+                    {breachLine( generator.breaches[index])}
                   </p>
                 ) : null}
               </li>
@@ -258,18 +223,18 @@ export function PasswordApp() {
       ) : null}
 
       <p role="status" aria-live="polite" className="sr-only" data-testid="live-region">
-        {liveRegionCopy(locale, generator.state, generator.breaches)}
+        {liveRegionCopy(generator.state, generator.breaches)}
       </p>
 
       {generator.copyFailed ? (
         <p className="text-sm text-error" role="alert">
-          {t.clipboardBlocked}
+          {COPY.clipboardBlocked}
         </p>
       ) : null}
 
       {generator.issue ? (
         <p className="text-sm text-error" role="alert" data-testid="policy-error">
-          {t.policyError[generator.issue]}
+          {COPY.policyError[generator.issue]}
         </p>
       ) : null}
 
@@ -280,7 +245,7 @@ export function PasswordApp() {
         <div className="space-y-5">
           <OptionSlider
             id="password-count"
-            label={t.howMany}
+            label={COPY.howMany}
             value={generator.count}
             min={MIN_COUNT}
             max={MAX_COUNT}
@@ -292,20 +257,20 @@ export function PasswordApp() {
             <>
               <OptionSlider
                 id="passphrase-words"
-                label={t.wordCount}
+                label={COPY.wordCount}
                 value={generator.policy.wordCount}
                 min={MIN_WORD_COUNT}
                 max={MAX_WORD_COUNT}
                 testId="word-count-value"
                 onChange={(wordCount) => generator.setPolicy({ wordCount })}
               />
-              <p className="text-sm text-text-muted">{t.passphraseHelp}</p>
+              <p className="text-sm text-text-muted">{COPY.passphraseHelp}</p>
             </>
           ) : (
             <>
               <OptionSlider
                 id="password-length"
-                label={t.length}
+                label={COPY.length}
                 value={generator.policy.length}
                 min={MIN_LENGTH}
                 max={MAX_LENGTH}
@@ -314,7 +279,7 @@ export function PasswordApp() {
               />
 
               <fieldset>
-                <legend className="mb-3 text-sm font-semibold text-text">{t.presets}</legend>
+                <legend className="mb-3 text-sm font-semibold text-text">{COPY.presets}</legend>
                 <div className="flex flex-wrap gap-2">
                   {PRESET_IDS.map((id) => {
                     const active = activePreset === id;
@@ -331,7 +296,7 @@ export function PasswordApp() {
                             : "border border-white/[0.12] text-text-secondary hover:text-text"
                         }`}
                       >
-                        {presetLabel(locale, id)}
+                        {presetLabel(id)}
                       </button>
                     );
                   })}
@@ -339,7 +304,7 @@ export function PasswordApp() {
               </fieldset>
 
               <fieldset>
-                <legend className="mb-3 text-sm font-semibold text-text">{t.characters}</legend>
+                <legend className="mb-3 text-sm font-semibold text-text">{COPY.characters}</legend>
                 <div className="flex flex-wrap gap-x-6 gap-y-3">
                   {(Object.keys(CHAR_CLASSES) as CharClassId[]).map((id) => (
                     <label key={id} className="flex min-h-11 items-center gap-2 text-sm text-text">
@@ -353,7 +318,7 @@ export function PasswordApp() {
                           }))
                         }
                       />
-                      {id === "symbol" ? t.symbols : CHAR_CLASSES[id].label}
+                      {id === "symbol" ? COPY.symbols : CHAR_CLASSES[id].label}
                     </label>
                   ))}
                 </div>
@@ -367,12 +332,12 @@ export function PasswordApp() {
                     generator.setPolicy({ excludeAmbiguous: event.target.checked })
                   }
                 />
-                {t.excludeAmbiguous}
+                {COPY.excludeAmbiguous}
               </label>
 
               <div className="grid gap-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-center">
                 <label htmlFor="exclude-chars" className="text-sm font-semibold text-text">
-                  {t.excludeCustom}
+                  {COPY.excludeCustom}
                 </label>
                 <input
                   id="exclude-chars"
@@ -388,7 +353,7 @@ export function PasswordApp() {
                   className="h-11 w-full rounded-md border border-white/20 bg-background-deep px-3 font-mono text-sm text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 />
                 <p id="exclude-chars-hint" className="text-xs text-text-muted sm:col-start-2">
-                  {t.excludeCustomHint}
+                  {COPY.excludeCustomHint}
                 </p>
               </div>
             </>
@@ -402,7 +367,7 @@ export function PasswordApp() {
                 generator.setPolicy({ mode: event.target.checked ? "passphrase" : "password" })
               }
             />
-            {t.passphrase}
+            {COPY.passphrase}
           </label>
         </div>
       </div>

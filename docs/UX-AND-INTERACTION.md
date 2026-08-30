@@ -35,8 +35,6 @@ Do not require a click before the first password exists.
 - Exclude ambiguous; optional extra excluded characters
 - Passphrase mode (4–12 words; warn while weaker than Strong)
 - Optional Check known breaches, with a one-line k-anonymity note
-- Tool chrome is English or Romanian (session toggle; follows `navigator`
-  on first paint; no storage)
 
 Changing an option regenerates immediately. Invalid combo (no classes
 selected) shows an inline error and keeps the last valid password.

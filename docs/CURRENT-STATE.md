@@ -54,7 +54,7 @@ Smoke is HTTP-only: no script execution and no generated secret in requests.
 |---|---|
 | `npm run lint` | pass |
 | `npm run typecheck` | pass |
-| `npm test` | 16 files, 62 tests pass |
+| `npm test` | 16 files, 61 tests pass |
 | `npm run build` | pass (re-run after this change before e2e) |
 | `npm run test:e2e` | local e2e rebuilds `out/` first |
 | `npm run smoke` | pass against the draft and production |

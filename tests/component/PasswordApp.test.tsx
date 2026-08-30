@@ -324,20 +324,6 @@ describe("PasswordApp", () => {
     });
   });
 
-  it("switches the tool chrome to Romanian", async () => {
-    render(<PasswordApp />);
-    await waitFor(() => {
-      expect(screen.getByTestId("generated-secret").textContent?.trim().length).toBe(20);
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: "ro" }));
-    expect(screen.getByRole("button", { name: "Copiază parola" })).toBeInTheDocument();
-    expect(screen.getByTestId("hibp-note")).toHaveTextContent(
-      "Trimite doar un prefix de 5 caractere din hash, niciodată parola.",
-    );
-    expect(screen.getByRole("button", { name: "Verifică breșele cunoscute" })).toBeInTheDocument();
-  });
-
   it("offers generate another after a found breach", async () => {
     render(<PasswordApp />);
     const secret = await waitFor(() => {
