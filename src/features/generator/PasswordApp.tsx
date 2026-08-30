@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type Ref } from "react";
 import {
   CHAR_CLASSES,
   MAX_COUNT,
@@ -42,12 +42,53 @@ function breachCopy(state: BreachState | undefined): string | null {
   return "Breach check failed. Try again.";
 }
 
+function breachResultClass(state: BreachState | undefined): string {
+  return state?.status === "found" || state?.status === "error" ? "text-error" : "text-text-muted";
+}
+
+function secretNode(testId: string): HTMLElement | null {
+  const node = document.querySelector(`[data-testid="${testId}"]`);
+  return node instanceof HTMLElement ? node : null;
+}
+
+function liveRegionCopy(
+  state: ReturnType<typeof useGenerator>["state"],
+  copiedIndex: ReturnType<typeof useGenerator>["copiedIndex"],
+  breaches: BreachState[],
+): string {
+  const parts: string[] = [];
+  if (state === "copied") {
+    parts.push(copiedIndex === "all" ? "Copied all passwords" : "Copied");
+  }
+  if (state === "regenerated") {
+    parts.push("Generated another password");
+  }
+  for (const [index, entry] of breaches.entries()) {
+    if (index === 0) {
+      continue;
+    }
+    const line = breachCopy(entry);
+    if (line && (entry.status === "found" || entry.status === "error" || entry.status === "clean")) {
+      parts.push(`Password ${index + 1}: ${line}`);
+    }
+  }
+  return parts.join(" ");
+}
+
 export function PasswordApp() {
   const generator = useGenerator();
   const copyRef = useRef<HTMLButtonElement>(null);
   const didFocus = useRef(false);
-  const [revealed, setRevealed] = useState(true);
+  const [hidden, setHidden] = useState<Record<number, boolean>>({});
   const extras = generator.secrets.slice(1);
+
+  function isRevealed(index: number): boolean {
+    return hidden[index] !== true;
+  }
+
+  function toggleReveal(index: number): void {
+    setHidden((current) => ({ ...current, [index]: !current[index] }));
+  }
   const checking = generator.breaches.some((entry) => entry.status === "checking");
 
   useLayoutEffect(() => {
@@ -68,56 +109,57 @@ export function PasswordApp() {
           <p
             data-testid="generated-secret"
             className={`min-w-0 flex-1 break-all px-4 py-4 font-mono text-xl leading-relaxed text-text md:py-5 ${
-              revealed ? "select-all" : "select-none"
+              isRevealed(0) ? "select-all" : "select-none"
             }`}
           >
-            {generator.secret ? maskSecret(generator.secret, revealed) : "\u00a0"}
+            {generator.secret ? maskSecret(generator.secret, isRevealed(0)) : "\u00a0"}
           </p>
-          <div className="flex shrink-0 items-center justify-end gap-1 border-t border-white/10 px-2 py-2 md:border-t-0 md:pr-3">
-            <button
-              type="button"
-              data-testid="reveal-toggle"
-              aria-pressed={revealed}
-              aria-label={revealed ? "Hide password" : "Show password"}
-              onClick={() => setRevealed((current) => !current)}
-              className={iconButtonClass}
-            >
-              {revealed ? <EyeOffIcon /> : <EyeIcon />}
-            </button>
-            <button
-              type="button"
-              aria-label="Generate another"
-              onClick={generator.regenerate}
-              className={iconButtonClass}
-            >
-              <RefreshIcon />
-            </button>
-            <button
-              ref={copyRef}
-              type="button"
-              aria-label={generator.copiedIndex === 0 ? "Copied" : "Copy password"}
-              onClick={() => {
-                void generator.copy(0);
-              }}
-              disabled={!generator.secret}
-              className={copyButtonClass}
-            >
-              {generator.copiedIndex === 0 ? "Copied" : "Copy password"}
-            </button>
-          </div>
+          <SecretActions
+            revealed={isRevealed(0)}
+            hideLabel="Hide password"
+            showLabel="Show password"
+            regenerateLabel="Generate another"
+            copyLabel="Copy password"
+            copied={generator.copiedIndex === 0}
+            copyDisabled={!generator.secret}
+            copyRef={copyRef}
+            revealTestId="reveal-toggle"
+            onToggleReveal={() => toggleReveal(0)}
+            onRegenerate={generator.regenerate}
+            onCopy={() => {
+              void generator.copy(0, secretNode("generated-secret"));
+            }}
+          />
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            data-testid="breach-check"
-            onClick={() => {
-              void generator.checkBreaches();
-            }}
-            disabled={!generator.secret || checking}
-            className={secondaryButtonClass}
-          >
-            {checking ? "Checking…" : "Check known breaches"}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-testid="breach-check"
+              onClick={() => {
+                void generator.checkBreaches();
+              }}
+              disabled={!generator.secret || checking}
+              className={secondaryButtonClass}
+            >
+              {checking ? "Checking…" : "Check known breaches"}
+            </button>
+            {extras.length > 0 ? (
+              <button
+                type="button"
+                data-testid="copy-all"
+                aria-label={
+                  generator.copiedIndex === "all" ? "Copied all passwords" : "Copy all passwords"
+                }
+                onClick={() => {
+                  void generator.copyAll();
+                }}
+                className={secondaryButtonClass}
+              >
+                {generator.copiedIndex === "all" ? "Copied all" : "Copy all"}
+              </button>
+            ) : null}
+          </div>
           {generator.strength ? (
             <p data-testid="strength-hint" className="text-xs text-text-muted">
               {generator.strength}
@@ -132,11 +174,7 @@ export function PasswordApp() {
         {breachCopy(generator.breaches[0]) ? (
           <p
             data-testid="breach-result-0"
-            className={`mt-2 text-sm ${
-              generator.breaches[0]?.status === "found" || generator.breaches[0]?.status === "error"
-                ? "text-error"
-                : "text-text-muted"
-            }`}
+            className={`mt-2 text-sm ${breachResultClass(generator.breaches[0])}`}
             role="status"
           >
             {breachCopy(generator.breaches[0])}
@@ -149,49 +187,48 @@ export function PasswordApp() {
           {extras.map((value, offset) => {
             const index = offset + 1;
             return (
-              <li
-                key={index}
-                className="flex flex-col rounded-lg border border-white/15 bg-background-deep md:flex-row md:items-center"
-              >
-                <p
-                  data-testid={`generated-secret-${index}`}
-                  className={`min-w-0 flex-1 break-all px-4 py-3 font-mono text-base text-text ${
-                    revealed ? "select-all" : "select-none"
-                  }`}
-                >
-                  {maskSecret(value, revealed)}
-                </p>
-                <div className="flex items-center justify-end gap-2 px-2 py-2">
-                  {breachCopy(generator.breaches[index]) ? (
-                    <p
-                      data-testid={`breach-result-${index}`}
-                      className="max-w-xs text-right text-xs text-text-muted"
-                    >
-                      {breachCopy(generator.breaches[index])}
-                    </p>
-                  ) : null}
-                  <button
-                    type="button"
-                    aria-label={
-                      generator.copiedIndex === index ? "Copied" : `Copy password ${index + 1}`
-                    }
-                    onClick={() => {
-                      void generator.copy(index);
-                    }}
-                    className={copyButtonClass}
+              <li key={index} className="space-y-1">
+                <div className="flex flex-col rounded-lg border border-white/15 bg-background-deep md:flex-row md:items-center">
+                  <p
+                    data-testid={`generated-secret-${index}`}
+                    className={`min-w-0 flex-1 break-all px-4 py-3 font-mono text-base text-text ${
+                      isRevealed(index) ? "select-all" : "select-none"
+                    }`}
                   >
-                    {generator.copiedIndex === index ? "Copied" : "Copy"}
-                  </button>
+                    {maskSecret(value, isRevealed(index))}
+                  </p>
+                  <SecretActions
+                    revealed={isRevealed(index)}
+                    hideLabel={`Hide password ${index + 1}`}
+                    showLabel={`Show password ${index + 1}`}
+                    regenerateLabel={`Generate another password ${index + 1}`}
+                    copyLabel={`Copy password ${index + 1}`}
+                    copyText="Copy"
+                    copied={generator.copiedIndex === index}
+                    onToggleReveal={() => toggleReveal(index)}
+                    onRegenerate={() => generator.regenerateAt(index)}
+                    onCopy={() => {
+                      void generator.copy(index, secretNode(`generated-secret-${index}`));
+                    }}
+                  />
                 </div>
+                {breachCopy(generator.breaches[index]) ? (
+                  <p
+                    data-testid={`breach-result-${index}`}
+                    className={`text-sm ${breachResultClass(generator.breaches[index])}`}
+                    role="status"
+                  >
+                    {breachCopy(generator.breaches[index])}
+                  </p>
+                ) : null}
               </li>
             );
           })}
         </ul>
       ) : null}
 
-      <p role="status" aria-live="polite" className="sr-only">
-        {generator.state === "copied" ? "Copied" : ""}
-        {generator.state === "regenerated" ? "Generated another password" : ""}
+      <p role="status" aria-live="polite" className="sr-only" data-testid="live-region">
+        {liveRegionCopy(generator.state, generator.copiedIndex, generator.breaches)}
       </p>
 
       {generator.copyFailed ? (
@@ -341,8 +378,77 @@ export function PasswordApp() {
             />
             Passphrase mode
           </label>
+
+          <label className="flex min-h-11 items-center gap-3 text-sm text-text">
+            <input
+              type="checkbox"
+              checked={generator.clearClipboard}
+              onChange={(event) => generator.setClearClipboard(event.target.checked)}
+            />
+            Clear clipboard after 30 seconds
+          </label>
         </div>
       </div>
+    </div>
+  );
+}
+
+type SecretActionsProps = {
+  revealed: boolean;
+  hideLabel: string;
+  showLabel: string;
+  regenerateLabel: string;
+  copyLabel: string;
+  copyText?: string;
+  copied: boolean;
+  copyDisabled?: boolean;
+  copyRef?: Ref<HTMLButtonElement>;
+  revealTestId?: string;
+  onToggleReveal: () => void;
+  onRegenerate: () => void;
+  onCopy: () => void;
+};
+
+function SecretActions({
+  revealed,
+  hideLabel,
+  showLabel,
+  regenerateLabel,
+  copyLabel,
+  copyText,
+  copied,
+  copyDisabled,
+  copyRef,
+  revealTestId,
+  onToggleReveal,
+  onRegenerate,
+  onCopy,
+}: SecretActionsProps) {
+  return (
+    <div className="flex shrink-0 items-center justify-end gap-1 border-t border-white/10 px-2 py-2 md:border-t-0 md:pr-3">
+      <button
+        type="button"
+        data-testid={revealTestId}
+        aria-pressed={revealed}
+        aria-label={revealed ? hideLabel : showLabel}
+        onClick={onToggleReveal}
+        className={iconButtonClass}
+      >
+        {revealed ? <EyeOffIcon /> : <EyeIcon />}
+      </button>
+      <button type="button" aria-label={regenerateLabel} onClick={onRegenerate} className={iconButtonClass}>
+        <RefreshIcon />
+      </button>
+      <button
+        ref={copyRef}
+        type="button"
+        aria-label={copied ? "Copied" : copyLabel}
+        onClick={onCopy}
+        disabled={copyDisabled}
+        className={copyButtonClass}
+      >
+        {copied ? "Copied" : (copyText ?? copyLabel)}
+      </button>
     </div>
   );
 }

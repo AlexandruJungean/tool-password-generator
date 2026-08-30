@@ -16,7 +16,7 @@ src/lib/password/
   policy.ts      defaults and validation
   generate.ts    CSPRNG + rejection sampling + class coverage
   passphrase.ts  wordlist index
-  strength.ts    bits estimate from policy
+  strength.ts    bits from class-coverage draws, then fill
   hibp.ts        k-anonymity range check
 ```
 

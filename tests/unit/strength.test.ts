@@ -3,6 +3,7 @@ import {
   DEFAULT_POLICY,
   estimateBits,
   passphraseStrengthWarning,
+  policyAlphabet,
   strengthBand,
   strengthCopy,
   type PasswordPolicy,
@@ -11,9 +12,20 @@ import {
 describe("strength", () => {
   it("matches the default policy, not a generic guess", () => {
     const bits = estimateBits(DEFAULT_POLICY);
+    const naive = DEFAULT_POLICY.length * Math.log2(policyAlphabet(DEFAULT_POLICY).length);
     expect(bits).toBeGreaterThan(110);
+    expect(bits).toBeLessThan(naive);
+    expect(Math.round(bits)).toBe(119);
     expect(strengthBand(bits)).toBe("Very strong");
     expect(strengthCopy(DEFAULT_POLICY)).toMatch(/^About \d+ bits · Very strong$/);
+  });
+
+  it("is below length × log2(|alphabet|) when four classes cover a short password", () => {
+    const short: PasswordPolicy = { ...DEFAULT_POLICY, length: 6 };
+    const naive = short.length * Math.log2(policyAlphabet(short).length);
+    const bits = estimateBits(short);
+    expect(bits).toBeGreaterThan(0);
+    expect(bits).toBeLessThan(naive);
   });
 
   it("drops when the policy is weaker", () => {

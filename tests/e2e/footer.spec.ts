@@ -2,6 +2,14 @@ import { expect, test } from "@playwright/test";
 
 const pages = ["/", "/privacy", "/terms", "/cookies", "/legal"] as const;
 
+test("404 offers a path back to the generator", async ({ page }) => {
+  const response = await page.goto("/missing-page");
+  expect(response?.status()).toBe(404);
+  await page.getByRole("link", { name: "Go to generator" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(page.getByTestId("generated-secret")).toHaveText(/\S{6,}/);
+});
+
 for (const pathname of pages) {
   test(`footer attribution is exact on ${pathname}`, async ({ page }) => {
     await page.goto(pathname);

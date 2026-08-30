@@ -26,3 +26,6 @@ jobs:
       - run: npm run test:e2e
         env:
           CI: true
+      - run: npm run smoke
+        env:
+          BASE_URL: https://password.alexjungean.com

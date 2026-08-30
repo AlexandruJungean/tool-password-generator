@@ -35,6 +35,9 @@ export const LEGAL_DOCUMENTS = [
 
 export const INDEXABLE_PATHS = ["/", "/privacy", "/terms", "/cookies", "/legal"] as const;
 
+/** Change this with public copy or routes — not the build clock. */
+export const SITEMAP_LASTMOD = new Date(`${LEGAL.effectiveDate} UTC`);
+
 export const FOOTER_LEGAL_LINKS = [
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },

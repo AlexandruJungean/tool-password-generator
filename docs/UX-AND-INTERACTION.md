@@ -26,7 +26,8 @@ Do not require a click before the first password exists.
 
 ## Options
 
-- How many (1–10)
+- How many (1–10). Extra rows have their own Hide, Generate another, and
+  Copy. Copy all writes every secret, newline-separated.
 - Length (6–128)
 - A–Z / a–z / 0–9 / symbols
 - Exclude ambiguous

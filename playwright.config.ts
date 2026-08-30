@@ -1,18 +1,15 @@
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const extraLibDirs = [
   process.env.PLAYWRIGHT_LD_LIBRARY_PATH,
   pathJoinIfExists(".playwright-sysroot/usr/lib/x86_64-linux-gnu"),
   pathJoinIfExists(".playwright-sysroot/root/usr/lib/x86_64-linux-gnu"),
-  "/home/alex/.local/lib/playwright-sys",
-  "/home/alex/.local/lib/playwright-sys/extract/usr/lib/x86_64-linux-gnu",
-  "/home/alex/projects/tool-compression/.playwright-sysroot/root/usr/lib/x86_64-linux-gnu",
-  "/home/alex/projects/tool-conversion/.playwright-sysroot/usr/lib/x86_64-linux-gnu",
-  "/tmp/pw-libs/usr/lib/x86_64-linux-gnu",
-  "/tmp/pw-libs/root/usr/lib/x86_64-linux-gnu",
-  "/tmp/pw-libs/lib/x86_64-linux-gnu",
-].filter((dir): dir is string => typeof dir === "string" && fs.existsSync(dir));
+  existingDir(path.join(os.homedir(), ".local/lib/playwright-sys")),
+  existingDir(path.join(os.homedir(), ".local/lib/playwright-sys/extract/usr/lib/x86_64-linux-gnu")),
+].filter((dir): dir is string => typeof dir === "string" && dir.length > 0);
 
 if (extraLibDirs.length > 0) {
   process.env.LD_LIBRARY_PATH = [...extraLibDirs, process.env.LD_LIBRARY_PATH ?? ""]
@@ -20,9 +17,12 @@ if (extraLibDirs.length > 0) {
     .join(":");
 }
 
-function pathJoinIfExists(relative: string): string | undefined {
-  const absolute = `${process.cwd()}/${relative}`;
+function existingDir(absolute: string): string | undefined {
   return fs.existsSync(absolute) ? absolute : undefined;
+}
+
+function pathJoinIfExists(relative: string): string | undefined {
+  return existingDir(path.join(process.cwd(), relative));
 }
 
 const port = Number(process.env.E2E_PORT ?? 3018);

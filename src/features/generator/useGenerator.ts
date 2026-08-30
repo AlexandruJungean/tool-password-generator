@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { copyText } from "@/lib/clipboard";
+import { CLIPBOARD_CLEAR_MS, clearClipboardIfStill, copyText } from "@/lib/clipboard";
 import {
   clampCount,
   clampLength,
@@ -55,9 +55,11 @@ export function useGenerator() {
   const [secrets, setSecrets] = useState<string[]>([]);
   const [state, setState] = useState<GeneratorState>("ready");
   const [copyFailed, setCopyFailed] = useState(false);
-  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [copiedIndex, setCopiedIndex] = useState<number | "all" | null>(null);
+  const [clearClipboard, setClearClipboard] = useState(false);
   const [breaches, setBreaches] = useState<BreachState[]>([]);
   const copiedTimer = useRef<number | null>(null);
+  const clearTimer = useRef<number | null>(null);
   const checkEpoch = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
   const policyRef = useRef(policy);
@@ -87,8 +89,28 @@ export function useGenerator() {
   useLayoutEffect(() => {
     return () => {
       abortRef.current?.abort();
+      if (clearTimer.current !== null) {
+        window.clearTimeout(clearTimer.current);
+      }
     };
   }, []);
+
+  const scheduleClipboardClear = useCallback(
+    (value: string) => {
+      if (clearTimer.current !== null) {
+        window.clearTimeout(clearTimer.current);
+        clearTimer.current = null;
+      }
+      if (!clearClipboard) {
+        return;
+      }
+      clearTimer.current = window.setTimeout(() => {
+        void clearClipboardIfStill(value);
+        clearTimer.current = null;
+      }, CLIPBOARD_CLEAR_MS);
+    },
+    [clearClipboard],
+  );
 
   const setPolicy = useCallback(
     (patch: Partial<PasswordPolicy> | ((current: PasswordPolicy) => PasswordPolicy)) => {
@@ -143,13 +165,37 @@ export function useGenerator() {
     setCopiedIndex(null);
   }, [count, invalidateChecks, policy]);
 
+  const regenerateAt = useCallback(
+    (index: number) => {
+      if (!isPolicyValid(policy)) {
+        setState("invalid-options");
+        return;
+      }
+      invalidateChecks();
+      setSecrets((current) =>
+        current.map((value, currentIndex) =>
+          currentIndex === index ? generateSecret(policy) : value,
+        ),
+      );
+      setBreaches((current) =>
+        current.map((entry, currentIndex) =>
+          currentIndex === index || entry.status === "checking" ? { status: "idle" } : entry,
+        ),
+      );
+      setState("regenerated");
+      setCopyFailed(false);
+      setCopiedIndex(null);
+    },
+    [invalidateChecks, policy],
+  );
+
   const copy = useCallback(
-    async (index = 0) => {
+    async (index = 0, source?: HTMLElement | null) => {
       const value = secrets[index];
       if (!value) {
         return false;
       }
-      const ok = await copyText(value);
+      const ok = await copyText(value, source);
       if (copiedTimer.current !== null) {
         window.clearTimeout(copiedTimer.current);
       }
@@ -157,6 +203,7 @@ export function useGenerator() {
         setCopyFailed(false);
         setCopiedIndex(index);
         setState("copied");
+        scheduleClipboardClear(value);
         copiedTimer.current = window.setTimeout(() => {
           setState((current) => (current === "copied" ? "ready" : current));
           setCopiedIndex(null);
@@ -167,8 +214,33 @@ export function useGenerator() {
       }
       return ok;
     },
-    [secrets],
+    [scheduleClipboardClear, secrets],
   );
+
+  const copyAll = useCallback(async () => {
+    if (secrets.length === 0) {
+      return false;
+    }
+    const joined = secrets.join("\n");
+    const ok = await copyText(joined);
+    if (copiedTimer.current !== null) {
+      window.clearTimeout(copiedTimer.current);
+    }
+    if (ok) {
+      setCopyFailed(false);
+      setCopiedIndex("all");
+      setState("copied");
+      scheduleClipboardClear(joined);
+      copiedTimer.current = window.setTimeout(() => {
+        setState((current) => (current === "copied" ? "ready" : current));
+        setCopiedIndex(null);
+        copiedTimer.current = null;
+      }, COPIED_MS);
+    } else {
+      setCopyFailed(true);
+    }
+    return ok;
+  }, [scheduleClipboardClear, secrets]);
 
   const checkBreaches = useCallback(async () => {
     if (secrets.length === 0) {
@@ -209,13 +281,17 @@ export function useGenerator() {
     state,
     copiedIndex,
     copyFailed,
+    clearClipboard,
+    setClearClipboard,
     breaches,
     issue,
     errorMessage: issue ? policyErrorMessage(issue) : null,
     strength: valid ? strengthCopy(policy) : null,
     passphraseWarning: valid ? passphraseStrengthWarning(policy) : null,
     regenerate,
+    regenerateAt,
     copy,
+    copyAll,
     checkBreaches,
   };
 }

@@ -9,8 +9,10 @@ microsite.
 `/` is the tool. Visible title lives in `SiteHeader`. Use `h1.sr-only` for
 the product name. No hero, FAQ, keyword blocks, or pair-landing routes.
 
-Honest metadata in `layout.tsx` is enough (title, description, canonical).
-Do not invent usage counts or “best online …” claims.
+Honest metadata in `layout.tsx` is enough (title, description, canonical,
+theme-color, 1200×630 Open Graph / Twitter image). Do not invent usage
+counts or “best online …” claims. Sitemap `lastmod` is the legal
+effective date, not the build clock.
 
 ## Suite index
 

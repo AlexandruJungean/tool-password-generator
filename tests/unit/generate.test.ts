@@ -97,6 +97,7 @@ describe("generatePassword", () => {
         classes: { upper: false, lower: false, digit: false, symbol: false },
       }),
     ).toThrow("INVALID_POLICY");
+    expect(() => generateSecret({ ...DEFAULT_POLICY, length: 2 })).toThrow("INVALID_POLICY");
   });
 });
 

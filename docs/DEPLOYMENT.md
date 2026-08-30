@@ -1,8 +1,8 @@
 # Deployment
 
 Production is live at `https://password.alexjungean.com`. Git-triggered Netlify
-builds stay disconnected. GitHub Actions run lint, typecheck, tests, build, and
-e2e. They do not deploy. Production stays an exact-artifact restore. Live site
+builds stay disconnected. GitHub Actions run lint, typecheck, tests, build, e2e, and
+production smoke. They do not deploy. Production stays an exact-artifact restore. Live site
 IDs and the published deploy are in `docs/CURRENT-STATE.md`.
 
 ## Exact artifact

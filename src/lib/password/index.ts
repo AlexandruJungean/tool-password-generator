@@ -21,6 +21,7 @@ export {
   clampWordCount,
   enabledClassIds,
   isPolicyValid,
+  passwordPolicyIssue,
   policyAlphabet,
   policyErrorMessage,
   policyIssue,

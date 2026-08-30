@@ -1,8 +1,13 @@
-import { policyAlphabet, type PasswordPolicy } from "./policy";
+import { classAlphabet, enabledClassIds, type PasswordPolicy } from "./policy";
 import { WORDLIST_SIZE } from "./wordlist";
 
 export type StrengthBand = "Weak" | "Fair" | "Strong" | "Very strong";
 
+/**
+ * Bits from the actual draws: one pick per enabled class, then fill.
+ * This is lower than length × log2(|alphabet|) because the guaranteed
+ * picks come from smaller class alphabets, not the full union.
+ */
 export function estimateBits(policy: PasswordPolicy): number {
   if (policy.mode === "passphrase") {
     if (policy.wordCount < 1 || WORDLIST_SIZE < 2) {
@@ -10,11 +15,15 @@ export function estimateBits(policy: PasswordPolicy): number {
     }
     return policy.wordCount * Math.log2(WORDLIST_SIZE);
   }
-  const size = policyAlphabet(policy).length;
-  if (size < 2 || policy.length < 1) {
+  const ids = enabledClassIds(policy);
+  const classes = ids.map((id) => classAlphabet(id, policy.excludeAmbiguous));
+  const alphabetSize = classes.reduce((sum, chars) => sum + chars.length, 0);
+  if (alphabetSize < 2 || policy.length < 1 || classes.some((chars) => chars.length < 1)) {
     return 0;
   }
-  return policy.length * Math.log2(size);
+  const guaranteed = classes.reduce((sum, chars) => sum + Math.log2(chars.length), 0);
+  const rest = Math.max(0, policy.length - ids.length);
+  return guaranteed + rest * Math.log2(alphabetSize);
 }
 
 export function strengthBand(bits: number): StrengthBand {

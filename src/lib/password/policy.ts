@@ -83,22 +83,33 @@ export function clampWordCount(wordCount: number): number {
 
 export type PolicyIssue = "no-classes" | "empty-alphabet" | "length-too-short";
 
+/** Class-count / alphabet / length checks. Used by the UI and the module API. */
+export function passwordPolicyIssue(
+  classCount: number,
+  alphabetSize: number,
+  length: number,
+): PolicyIssue | null {
+  if (classCount === 0) {
+    return "no-classes";
+  }
+  if (alphabetSize === 0) {
+    return "empty-alphabet";
+  }
+  if (length < classCount) {
+    return "length-too-short";
+  }
+  return null;
+}
+
 export function policyIssue(policy: PasswordPolicy): PolicyIssue | null {
   if (policy.mode === "passphrase") {
     return policy.wordCount >= MIN_WORD_COUNT ? null : "length-too-short";
   }
-  const ids = enabledClassIds(policy);
-  if (ids.length === 0) {
-    return "no-classes";
-  }
-  const alphabet = policyAlphabet(policy);
-  if (alphabet.length === 0) {
-    return "empty-alphabet";
-  }
-  if (policy.length < ids.length) {
-    return "length-too-short";
-  }
-  return null;
+  return passwordPolicyIssue(
+    enabledClassIds(policy).length,
+    policyAlphabet(policy).length,
+    policy.length,
+  );
 }
 
 export function isPolicyValid(policy: PasswordPolicy): boolean {

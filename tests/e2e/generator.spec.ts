@@ -11,6 +11,10 @@ async function sha1Hex(value: string): Promise<string> {
 test("first paint can copy and generate another", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Password Generator - Tool - by Alexandru Jungean");
+  const og = page.locator('meta[property="og:image"]');
+  await expect(og).toHaveAttribute("content", /opengraph-image/);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#222222");
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("sizes", "180x180");
   const secret = page.getByTestId("generated-secret");
   await expect(secret).toHaveText(/\S{6,}/);
   const first = (await secret.innerText()).trim();
@@ -56,8 +60,19 @@ test("passphrase warns, extras copy, and HIBP found or error stay honest", async
   await page.getByRole("slider", { name: "How many" }).fill("2");
   await expect(page.getByTestId("generated-secret-1")).toHaveText(/\S{20}/);
   await expect(secret).toHaveText(first);
+  const extra = (await page.getByTestId("generated-secret-1").innerText()).trim();
   await page.getByRole("button", { name: "Copy password 2" }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  await page.getByRole("button", { name: "Copy all passwords" }).click();
+  await expect(page.getByRole("button", { name: "Copied all passwords" })).toBeVisible();
+  await page.getByRole("button", { name: "Hide password 2" }).click();
+  await expect(page.getByTestId("generated-secret-1")).toHaveText("•".repeat(20));
+  await expect(secret).toHaveText(first);
+  await page.getByRole("button", { name: "Show password 2" }).click();
+  await expect(page.getByTestId("generated-secret-1")).toHaveText(extra);
+  await page.getByRole("button", { name: "Generate another password 2" }).click();
+  await expect(page.getByTestId("generated-secret-1")).not.toHaveText(extra);
+  await expect(secret).toHaveText(first);
 
   const hex = await sha1Hex(first);
   await page.unroute("https://api.pwnedpasswords.com/range/**");

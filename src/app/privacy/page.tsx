@@ -232,7 +232,7 @@ export default function PrivacyPage() {
           <LegalList
             items={[
               "HTTPS for the published site;",
-              "a same-origin Content Security Policy and related browser headers;",
+              "a Content Security Policy limited to this origin plus api.pwnedpasswords.com for the optional breach check, and related browser headers;",
               "generation only via crypto.getRandomValues, never Math.random;",
               "no API that accepts or returns the generated secret;",
               "optional breach check uses k-anonymity: only a five-character hash prefix is sent, and only after you ask.",

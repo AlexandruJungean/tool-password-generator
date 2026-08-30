@@ -1,7 +1,15 @@
 /**
  * HTTP-only availability checks. Loads no script and does not read a generated secret.
  */
+import {
+  cspAllowsHibp,
+  generatedSecretIsPlaceholder,
+  hstsHasMaxAge,
+  sitemapListsPath,
+} from "../src/lib/smoke-checks.ts";
+
 const BASE = (process.env.BASE_URL ?? "https://password.alexjungean.com").replace(/\/$/, "");
+const HTTPS = BASE.startsWith("https://");
 
 const ROUTES = ["/", "/privacy", "/terms", "/cookies", "/legal"];
 
@@ -13,7 +21,11 @@ const REQUIRED_HEADERS = [
   "content-security-policy",
 ];
 
-async function get(pathname) {
+if (HTTPS) {
+  REQUIRED_HEADERS.push("strict-transport-security");
+}
+
+async function get(pathname: string) {
   const response = await fetch(`${BASE}${pathname}`, {
     redirect: "manual",
     headers: { Accept: "text/html,application/xml,text/plain,*/*" },
@@ -22,7 +34,7 @@ async function get(pathname) {
   return { response, body };
 }
 
-function fail(message) {
+function fail(message: string) {
   console.error(`SMOKE FAIL: ${message}`);
   process.exitCode = 1;
 }
@@ -39,14 +51,14 @@ for (const path of ROUTES) {
     }
   }
   const csp = response.headers.get("content-security-policy") ?? "";
-  if (!csp.includes("default-src 'self'") || !csp.includes("connect-src 'self'")) {
-    fail(`${path} CSP is not same-origin`);
-  }
-  if (csp.includes("connect-src") && !/connect-src [^;]*'self'/.test(csp)) {
-    fail(`${path} CSP connect-src dropped 'self'`);
+  if (!cspAllowsHibp(csp)) {
+    fail(`${path} CSP must allow this origin and api.pwnedpasswords.com`);
   }
   if (/google-analytics|hotjar|sentry|segment/i.test(csp)) {
     fail(`${path} CSP mentions a third-party collector`);
+  }
+  if (HTTPS && !hstsHasMaxAge(response.headers.get("strict-transport-security"))) {
+    fail(`${path} HSTS missing max-age`);
   }
   if (!body.includes("Developed by") || !body.includes("Alexandru Jungean")) {
     fail(`${path} missing footer text`);
@@ -59,6 +71,9 @@ for (const path of ROUTES) {
   }
   if (path === "/" && !body.includes('data-testid="generated-secret"')) {
     fail("/ missing generator");
+  }
+  if (path === "/" && !generatedSecretIsPlaceholder(body)) {
+    fail("/ HTML contains a generated secret");
   }
   if (path === "/" && !body.includes("Password Generator - Tool - by Alexandru Jungean")) {
     fail("/ missing suite title");
@@ -75,11 +90,7 @@ if (sitemap.response.status !== 200) {
   fail(`/sitemap.xml returned ${sitemap.response.status}`);
 } else {
   for (const path of ROUTES) {
-    const loc =
-      path === "/"
-        ? "https://password.alexjungean.com</loc>"
-        : `https://password.alexjungean.com${path}</loc>`;
-    if (!sitemap.body.includes(loc)) {
+    if (!sitemapListsPath(sitemap.body, path)) {
       fail(`sitemap missing ${path}`);
     }
   }

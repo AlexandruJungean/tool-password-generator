@@ -44,8 +44,11 @@ const server = createServer((request, response) => {
     response.end("Not found");
     return;
   }
+  const base = path.basename(file);
   const headers = {
-    "Content-Type": MIME.get(path.extname(file)) ?? "application/octet-stream",
+    "Content-Type":
+      MIME.get(path.extname(file)) ??
+      (base === "opengraph-image" || base === "twitter-image" ? "image/png" : "application/octet-stream"),
     ...(headerRules.length > 0 ? headersFor(urlPath, headerRules) : fallbackSecurityHeaders(urlPath)),
   };
   response.writeHead(found ? 200 : 404, headers);

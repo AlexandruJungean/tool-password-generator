@@ -103,6 +103,33 @@ describe("PasswordApp", () => {
       expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
     });
 
+    fireEvent.click(screen.getByRole("button", { name: "Copy all passwords" }));
+    await waitFor(() => {
+      expect(writeText).toHaveBeenLastCalledWith(
+        [
+          screen.getByTestId("generated-secret").textContent?.trim(),
+          screen.getByTestId("generated-secret-1").textContent?.trim(),
+          screen.getByTestId("generated-secret-2").textContent?.trim(),
+        ].join("\n"),
+      );
+      expect(screen.getByRole("button", { name: "Copied all passwords" })).toBeInTheDocument();
+    });
+
+    const firstExtra = screen.getByTestId("generated-secret-1").textContent?.trim() ?? "";
+    fireEvent.click(screen.getByRole("button", { name: "Hide password 2" }));
+    expect(screen.getByTestId("generated-secret-1").textContent).toBe("•".repeat(20));
+    expect(screen.getByTestId("generated-secret").textContent?.trim()).toBe(first);
+    fireEvent.click(screen.getByRole("button", { name: "Show password 2" }));
+    expect(screen.getByTestId("generated-secret-1").textContent?.trim()).toBe(firstExtra);
+
+    fireEvent.click(screen.getByRole("button", { name: "Generate another password 2" }));
+    await waitFor(() => {
+      const nextExtra = screen.getByTestId("generated-secret-1").textContent?.trim() ?? "";
+      expect(nextExtra.length).toBe(20);
+      expect(nextExtra).not.toBe(firstExtra);
+    });
+    expect(screen.getByTestId("generated-secret").textContent?.trim()).toBe(first);
+
     fireEvent.click(screen.getByRole("button", { name: "Check known breaches" }));
     await waitFor(() => {
       expect(screen.getByTestId("breach-result-0")).toHaveTextContent(
@@ -198,20 +225,68 @@ describe("PasswordApp", () => {
     });
     vi.stubGlobal("fetch", fetchImpl);
 
+    fireEvent.change(screen.getByRole("slider", { name: "How many" }), {
+      target: { value: "2" },
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("generated-secret-1").textContent?.trim().length).toBe(20);
+    });
+
     fireEvent.click(screen.getByRole("button", { name: "Check known breaches" }));
     await waitFor(() => {
       expect(screen.getByTestId("breach-result-0")).toHaveTextContent(
         "Found in known breaches (4 times).",
       );
+      expect(screen.getByTestId("breach-result-1")).toHaveTextContent(
+        "Not found in known breaches.",
+      );
     });
+    expect(screen.getByTestId("breach-result-0")).toHaveClass("text-error");
+    expect(screen.getByTestId("breach-result-1")).toHaveAttribute("role", "status");
+    expect(screen.getByTestId("breach-result-1")).toHaveClass("text-text-muted");
+    expect(screen.getByTestId("live-region").textContent).toMatch(
+      /Password 2: Not found in known breaches/,
+    );
 
-    fetchImpl.mockResolvedValueOnce({ ok: false, text: async () => "" });
+    fetchImpl.mockResolvedValue({ ok: false, text: async () => "" });
     fireEvent.click(screen.getByRole("button", { name: "Check known breaches" }));
     await waitFor(() => {
       expect(screen.getByTestId("breach-result-0")).toHaveTextContent("Breach check failed. Try again.");
+      expect(screen.getByTestId("breach-result-1")).toHaveTextContent("Breach check failed. Try again.");
     });
+    expect(screen.getByTestId("breach-result-1")).toHaveClass("text-error");
+    expect(screen.getByTestId("live-region").textContent).toMatch(
+      /Password 2: Breach check failed/,
+    );
 
     vi.unstubAllGlobals();
+  });
+
+  it("can opt in to clearing the clipboard after 30 seconds", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const readText = vi.fn().mockResolvedValue("pending");
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText, readText },
+    });
+
+    render(<PasswordApp />);
+    const secret = await waitFor(() => {
+      const value = screen.getByTestId("generated-secret").textContent?.trim() ?? "";
+      expect(value.length).toBe(20);
+      return value;
+    });
+    readText.mockResolvedValue(secret);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Clear clipboard after 30 seconds" }));
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "Copy password" }));
+      await vi.runAllTimersAsync();
+      expect(writeText).toHaveBeenCalledWith(secret);
+      expect(writeText).toHaveBeenLastCalledWith("");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("tells the user when the clipboard is blocked", async () => {
