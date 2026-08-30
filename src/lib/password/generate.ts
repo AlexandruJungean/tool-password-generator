@@ -13,7 +13,7 @@ export function generatePassword(policy: PasswordPolicy): string {
   }
   const alphabet = policyAlphabet(policy);
   const chars: string[] = enabledClassIds(policy).map((id) =>
-    pickChar(classAlphabet(id, policy.excludeAmbiguous)),
+    pickChar(classAlphabet(id, policy.excludeAmbiguous, policy.excludeChars)),
   );
   while (chars.length < policy.length) {
     chars.push(pickChar(alphabet));

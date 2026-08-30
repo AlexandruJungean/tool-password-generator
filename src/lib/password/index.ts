@@ -21,14 +21,19 @@ export {
   clampWordCount,
   enabledClassIds,
   isPolicyValid,
+  matchingPreset,
   passwordPolicyIssue,
   policyAlphabet,
   policyErrorMessage,
   policyIssue,
+  POLICY_PRESETS,
+  PRESET_IDS,
+  sanitizeExcludeChars,
   type CharClassId,
   type GeneratorMode,
   type PasswordPolicy,
   type PolicyIssue,
+  type PresetId,
 } from "./policy";
 export { generatePassword } from "./generate";
 export { generatePassphrase } from "./passphrase";

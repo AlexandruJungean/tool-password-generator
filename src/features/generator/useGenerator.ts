@@ -8,13 +8,14 @@ import {
   clampWordCount,
   DEFAULT_COUNT,
   DEFAULT_POLICY,
+  estimateBits,
+  sanitizeExcludeChars,
+  strengthBand,
   checkPwnedCount,
   generateSecret,
   isPolicyValid,
   passphraseStrengthWarning,
-  policyErrorMessage,
   policyIssue,
-  strengthCopy,
   type PasswordPolicy,
 } from "@/lib/password";
 
@@ -46,6 +47,7 @@ function nextPolicy(
     ...drafted,
     length: clampLength(drafted.length),
     wordCount: clampWordCount(drafted.wordCount),
+    excludeChars: sanitizeExcludeChars(drafted.excludeChars ?? ""),
   };
 }
 
@@ -211,9 +213,9 @@ export function useGenerator() {
     copyFailed,
     breaches,
     issue,
-    errorMessage: issue ? policyErrorMessage(issue) : null,
-    strength: valid ? strengthCopy(policy) : null,
-    passphraseWarning: valid ? passphraseStrengthWarning(policy) : null,
+    bits: valid ? estimateBits(policy) : null,
+    band: valid ? strengthBand(estimateBits(policy)) : null,
+    passphraseWarning: valid ? passphraseStrengthWarning(policy) !== null : false,
     regenerate,
     copy,
     checkBreaches,

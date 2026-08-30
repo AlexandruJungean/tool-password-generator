@@ -32,6 +32,9 @@ test("first paint can copy and generate another", async ({ page }) => {
   await page.route("https://api.pwnedpasswords.com/range/**", async (route) => {
     await route.fulfill({ status: 200, body: "AAAAA:0\n" });
   });
+  await expect(page.getByTestId("hibp-note")).toHaveText(
+    "Sends only a 5-character hash prefix, never the password.",
+  );
   await page.getByRole("button", { name: "Check known breaches" }).click();
   await expect(page.getByTestId("breach-result-0")).toHaveText("Not found in known breaches.");
 

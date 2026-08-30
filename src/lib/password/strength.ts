@@ -16,7 +16,7 @@ export function estimateBits(policy: PasswordPolicy): number {
     return policy.wordCount * Math.log2(WORDLIST_SIZE);
   }
   const ids = enabledClassIds(policy);
-  const classes = ids.map((id) => classAlphabet(id, policy.excludeAmbiguous));
+  const classes = ids.map((id) => classAlphabet(id, policy.excludeAmbiguous, policy.excludeChars));
   const alphabetSize = classes.reduce((sum, chars) => sum + chars.length, 0);
   if (alphabetSize < 2 || policy.length < 1 || classes.some((chars) => chars.length < 1)) {
     return 0;

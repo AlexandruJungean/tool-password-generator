@@ -90,6 +90,14 @@ describe("generatePassword", () => {
     expect([...value].every((char) => "23456789".includes(char))).toBe(true);
   });
 
+  it("omits custom excluded characters", () => {
+    const policy: PasswordPolicy = { ...DEFAULT_POLICY, excludeChars: "@%" };
+    for (let i = 0; i < 24; i += 1) {
+      const value = generatePassword(policy);
+      expect(value).not.toMatch(/[@%]/);
+    }
+  });
+
   it("rejects an invalid policy", () => {
     expect(() =>
       generatePassword({

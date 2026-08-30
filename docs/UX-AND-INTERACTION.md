@@ -29,10 +29,14 @@ Do not require a click before the first password exists.
 - How many (1–10). Extra rows have Copy only. Hide and Generate another
   live on the primary field and apply to every secret.
 - Length (6–128). Current value is a number field beside the slider.
+- Presets: Default, Bank (12, no symbols), PIN (6 digits), Wi-Fi (16),
+  Alphanumeric (16, no symbols)
 - A–Z / a–z / 0–9 / symbols
-- Exclude ambiguous
+- Exclude ambiguous; optional extra excluded characters
 - Passphrase mode (4–12 words; warn while weaker than Strong)
-- Optional Check known breaches
+- Optional Check known breaches, with a one-line k-anonymity note
+- Tool chrome is English or Romanian (session toggle; follows `navigator`
+  on first paint; no storage)
 
 Changing an option regenerates immediately. Invalid combo (no classes
 selected) shows an inline error and keeps the last valid password.

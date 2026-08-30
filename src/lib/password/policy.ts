@@ -26,6 +26,7 @@ export type PasswordPolicy = {
   length: number;
   classes: Record<CharClassId, boolean>;
   excludeAmbiguous: boolean;
+  excludeChars: string;
   wordCount: number;
   separator: string;
 };
@@ -35,9 +36,72 @@ export const DEFAULT_POLICY: PasswordPolicy = {
   length: DEFAULT_LENGTH,
   classes: { upper: true, lower: true, digit: true, symbol: true },
   excludeAmbiguous: true,
+  excludeChars: "",
   wordCount: DEFAULT_WORD_COUNT,
   separator: DEFAULT_SEPARATOR,
 };
+
+export type PresetId = "default" | "bank" | "pin" | "wifi" | "alphanumeric";
+
+export const POLICY_PRESETS: Record<PresetId, PasswordPolicy> = {
+  default: { ...DEFAULT_POLICY },
+  bank: {
+    ...DEFAULT_POLICY,
+    length: 12,
+    classes: { upper: true, lower: true, digit: true, symbol: false },
+  },
+  pin: {
+    ...DEFAULT_POLICY,
+    length: 6,
+    classes: { upper: false, lower: false, digit: true, symbol: false },
+    excludeAmbiguous: false,
+  },
+  wifi: {
+    ...DEFAULT_POLICY,
+    length: 16,
+  },
+  alphanumeric: {
+    ...DEFAULT_POLICY,
+    length: 16,
+    classes: { upper: true, lower: true, digit: true, symbol: false },
+  },
+};
+
+export const PRESET_IDS = Object.keys(POLICY_PRESETS) as PresetId[];
+
+export function matchingPreset(policy: PasswordPolicy): PresetId | null {
+  for (const id of PRESET_IDS) {
+    const preset = POLICY_PRESETS[id];
+    if (
+      policy.mode === preset.mode &&
+      policy.length === preset.length &&
+      policy.excludeAmbiguous === preset.excludeAmbiguous &&
+      policy.classes.upper === preset.classes.upper &&
+      policy.classes.lower === preset.classes.lower &&
+      policy.classes.digit === preset.classes.digit &&
+      policy.classes.symbol === preset.classes.symbol
+    ) {
+      return id;
+    }
+  }
+  return null;
+}
+
+export function sanitizeExcludeChars(raw: string): string {
+  const seen = new Set<string>();
+  const next: string[] = [];
+  for (const char of [...raw]) {
+    if (/\s/.test(char) || seen.has(char)) {
+      continue;
+    }
+    seen.add(char);
+    next.push(char);
+    if (next.length >= 40) {
+      break;
+    }
+  }
+  return next.join("");
+}
 
 export function stripAmbiguous(chars: string, excludeAmbiguous: boolean): string {
   if (!excludeAmbiguous) {
@@ -50,13 +114,24 @@ export function enabledClassIds(policy: PasswordPolicy): CharClassId[] {
   return (Object.keys(CHAR_CLASSES) as CharClassId[]).filter((id) => policy.classes[id]);
 }
 
-export function classAlphabet(id: CharClassId, excludeAmbiguous: boolean): string {
-  return stripAmbiguous(CHAR_CLASSES[id].chars, excludeAmbiguous);
+export function stripCustom(chars: string, extra: string): string {
+  if (!extra) {
+    return chars;
+  }
+  return [...chars].filter((char) => !extra.includes(char)).join("");
+}
+
+export function classAlphabet(
+  id: CharClassId,
+  excludeAmbiguous: boolean,
+  extraExclude = "",
+): string {
+  return stripCustom(stripAmbiguous(CHAR_CLASSES[id].chars, excludeAmbiguous), extraExclude);
 }
 
 export function policyAlphabet(policy: PasswordPolicy): string {
   return enabledClassIds(policy)
-    .map((id) => classAlphabet(id, policy.excludeAmbiguous))
+    .map((id) => classAlphabet(id, policy.excludeAmbiguous, policy.excludeChars))
     .join("");
 }
 
@@ -105,11 +180,12 @@ export function policyIssue(policy: PasswordPolicy): PolicyIssue | null {
   if (policy.mode === "passphrase") {
     return policy.wordCount >= MIN_WORD_COUNT ? null : "length-too-short";
   }
-  return passwordPolicyIssue(
-    enabledClassIds(policy).length,
-    policyAlphabet(policy).length,
-    policy.length,
-  );
+  const ids = enabledClassIds(policy);
+  const alphabets = ids.map((id) => classAlphabet(id, policy.excludeAmbiguous, policy.excludeChars));
+  if (alphabets.some((chars) => chars.length === 0)) {
+    return "empty-alphabet";
+  }
+  return passwordPolicyIssue(ids.length, alphabets.join("").length, policy.length);
 }
 
 export function isPolicyValid(policy: PasswordPolicy): boolean {

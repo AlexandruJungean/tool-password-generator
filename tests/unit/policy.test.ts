@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_POLICY,
+  matchingPreset,
   passwordPolicyIssue,
+  POLICY_PRESETS,
   policyErrorMessage,
   policyIssue,
+  sanitizeExcludeChars,
 } from "@/lib/password";
 
 describe("passwordPolicyIssue", () => {
@@ -33,5 +36,30 @@ describe("passwordPolicyIssue", () => {
   it("accepts the default password policy", () => {
     expect(passwordPolicyIssue(4, 81, 20)).toBeNull();
     expect(policyIssue(DEFAULT_POLICY)).toBeNull();
+  });
+
+  it("treats a class emptied by custom excludes as empty-alphabet", () => {
+    expect(
+      policyIssue({
+        ...DEFAULT_POLICY,
+        classes: { upper: false, lower: false, digit: false, symbol: true },
+        excludeChars: POLICY_PRESETS.default.excludeChars + "!@#$%^&*()-_=+[]{};:,.<>?",
+      }),
+    ).toBe("empty-alphabet");
+  });
+});
+
+describe("presets", () => {
+  it("matches bank, pin, wifi, and alphanumeric shapes", () => {
+    expect(matchingPreset(DEFAULT_POLICY)).toBe("default");
+    expect(matchingPreset(POLICY_PRESETS.bank)).toBe("bank");
+    expect(matchingPreset(POLICY_PRESETS.pin)).toBe("pin");
+    expect(matchingPreset(POLICY_PRESETS.wifi)).toBe("wifi");
+    expect(matchingPreset(POLICY_PRESETS.alphanumeric)).toBe("alphanumeric");
+    expect(matchingPreset({ ...DEFAULT_POLICY, length: 19 })).toBeNull();
+  });
+
+  it("dedupes custom excluded characters", () => {
+    expect(sanitizeExcludeChars("@@ % @")).toBe("@%");
   });
 });

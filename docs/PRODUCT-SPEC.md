@@ -14,10 +14,11 @@ Generate a strong password or passphrase in the browser and copy it.
 
 1. Land on `/`. After hydrate, a password is already there.
 2. Copy. Or generate another.
-3. Change length, classes, count, or passphrase words if the default is not
-   what they need.
+3. Change length, classes, count, passphrase words, or a preset (bank, PIN,
+   Wi-Fi, alphanumeric) if the default is not what they need. Custom excluded
+   characters sit on top of the ambiguous toggle.
 4. Optionally check known breaches. Only a five-character SHA-1 prefix leaves
-   the device.
+   the device. If a secret is found, Generate another is the next action.
 
 ## Default policy
 

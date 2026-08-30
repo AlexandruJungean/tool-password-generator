@@ -22,6 +22,8 @@ Cover:
 - HIBP found / error / in-flight regenerate does not attach a stale result
 - Footer contract; 404 has Go to generator
 - Slider values are a typed number field next to the bar
+- Presets, custom excludes, HIBP one-liner, found → Generate another
+- Tool chrome switches to Romanian without writing storage
 - Local `test:e2e` rebuilds `out/` so it does not serve a stale artifact
 
 Do not print generated secrets in test output. Use policy assertions and

@@ -27,6 +27,10 @@ describe("PasswordApp", () => {
     expect(screen.getByTestId("count-value")).toHaveValue(1);
     expect(screen.queryByRole("checkbox", { name: /Clear clipboard/i })).not.toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "A–Z" })).toBeVisible();
+    expect(screen.getByTestId("hibp-note")).toHaveTextContent(
+      "Sends only a 5-character hash prefix, never the password.",
+    );
+    expect(screen.getByTestId("preset-default")).toHaveAttribute("aria-pressed", "true");
     expect(screen.queryByText("Advanced")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Copy password" }));
@@ -239,6 +243,7 @@ describe("PasswordApp", () => {
         "Not found in known breaches.",
       );
     });
+    expect(screen.getByTestId("found-regenerate")).toHaveTextContent("Generate another");
     expect(screen.getByTestId("breach-result-0")).toHaveClass("text-error");
     expect(screen.getByTestId("breach-result-1")).toHaveAttribute("role", "status");
     expect(screen.getByTestId("breach-result-1")).toHaveClass("text-text-muted");
@@ -295,5 +300,66 @@ describe("PasswordApp", () => {
     await waitFor(() => {
       expect(screen.getByRole("alert")).toHaveTextContent("Clipboard is blocked");
     });
+  });
+
+  it("applies a PIN preset and custom excludes", async () => {
+    render(<PasswordApp />);
+    await waitFor(() => {
+      expect(screen.getByTestId("generated-secret").textContent?.trim().length).toBe(20);
+    });
+
+    fireEvent.click(screen.getByTestId("preset-pin"));
+    await waitFor(() => {
+      expect(screen.getByTestId("length-value")).toHaveValue(6);
+      expect(screen.getByTestId("generated-secret").textContent?.trim()).toMatch(/^\d{6}$/);
+    });
+    expect(screen.getByTestId("preset-pin")).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(screen.getByTestId("preset-default"));
+    fireEvent.change(screen.getByTestId("exclude-chars"), { target: { value: "@%" } });
+    await waitFor(() => {
+      const value = screen.getByTestId("generated-secret").textContent?.trim() ?? "";
+      expect(value.length).toBe(20);
+      expect(value).not.toMatch(/[@%]/);
+    });
+  });
+
+  it("switches the tool chrome to Romanian", async () => {
+    render(<PasswordApp />);
+    await waitFor(() => {
+      expect(screen.getByTestId("generated-secret").textContent?.trim().length).toBe(20);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "ro" }));
+    expect(screen.getByRole("button", { name: "Copiază parola" })).toBeInTheDocument();
+    expect(screen.getByTestId("hibp-note")).toHaveTextContent(
+      "Trimite doar un prefix de 5 caractere din hash, niciodată parola.",
+    );
+    expect(screen.getByRole("button", { name: "Verifică breșele cunoscute" })).toBeInTheDocument();
+  });
+
+  it("offers generate another after a found breach", async () => {
+    render(<PasswordApp />);
+    const secret = await waitFor(() => {
+      const value = screen.getByTestId("generated-secret").textContent?.trim() ?? "";
+      expect(value.length).toBe(20);
+      return value;
+    });
+    const hex = await sha1Hex(secret);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => `${hex.slice(5)}:2\n`,
+    }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Check known breaches" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("found-regenerate")).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByTestId("found-regenerate"));
+    await waitFor(() => {
+      expect(screen.getByTestId("generated-secret").textContent?.trim()).not.toBe(secret);
+      expect(screen.queryByTestId("found-regenerate")).not.toBeInTheDocument();
+    });
+    vi.unstubAllGlobals();
   });
 });
