@@ -36,13 +36,14 @@ function breachResultClass(state: BreachState | undefined): string {
 }
 
 function strengthBandClass(band: keyof typeof COPY.band): string {
+  const mark = "rounded-md px-1.5 py-0.5 font-semibold";
   if (band === "Weak") {
-    return "font-semibold text-error";
+    return `${mark} bg-error/15 text-error`;
   }
   if (band === "Fair") {
-    return "font-semibold text-warning";
+    return `${mark} bg-warning/15 text-warning`;
   }
-  return "font-semibold text-ok";
+  return `${mark} bg-ok/15 text-ok`;
 }
 
 function secretNode(testId: string): HTMLElement | null {
