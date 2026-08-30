@@ -3,9 +3,9 @@
 **Date:** 2026-08-30
 **Stage:** Production serves Password Generator with multi-generate, passphrase
 word count, and optional HIBP check
-**Next action:** add the Open row on `alexjungean.com/tools` in
-`alexandru-jungean-website` (`tools.html`, `llms.txt`, `llms-full.txt`). That
-repo is not this workspace.
+**Next action:** merge
+[alexandru-jungean-website#4](https://github.com/AlexandruJungean/alexandru-jungean-website/pull/4)
+so Password Generator appears on `https://alexjungean.com/tools`.
 
 | Item | Status |
 |---|---|
@@ -22,7 +22,7 @@ repo is not this workspace.
 | GitHub Actions | `.github/workflows/ci.yml` on `origin/main`; CI only, no deploy |
 | Supabase / R2 | not provisioned |
 | Search Console | verified by you |
-| Suite index | specified in `docs/SEO-AND-CONTENT.md`; not published yet |
+| Suite index | PR open: [alexandru-jungean-website#4](https://github.com/AlexandruJungean/alexandru-jungean-website/pull/4); not live until merge |
 
 The live site is a restore of the smoked draft, not a second upload and not a
 host rebuild. The exact-artifact steps are in `docs/DEPLOYMENT.md`.
@@ -61,5 +61,5 @@ Smoke is HTTP-only: no script execution and no generated secret in requests.
 
 ## Open gates
 
-1. List Password Generator on `https://alexjungean.com/tools` in
-   `alexandru-jungean-website` (snippet in `docs/SEO-AND-CONTENT.md`)
+1. Merge [alexandru-jungean-website#4](https://github.com/AlexandruJungean/alexandru-jungean-website/pull/4)
+   so Password Generator is listed on `https://alexjungean.com/tools`

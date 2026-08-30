@@ -14,10 +14,10 @@ Do not invent usage counts or “best online …” claims.
 
 ## Suite index
 
-Production is live. This repo cannot publish the suite index. Add Password
-to the **Use them now** list on `https://alexjungean.com/tools` in
-`alexandru-jungean-website` (`tools.html`, `llms.txt`, `llms-full.txt`),
-after One Time Secret:
+Production is live. The suite row is in
+[alexandru-jungean-website#4](https://github.com/AlexandruJungean/alexandru-jungean-website/pull/4)
+(`tools.html`, `llms.txt`, `llms-full.txt`), after One Time Secret.
+Merge that PR to publish it on `https://alexjungean.com/tools`. Snippet:
 
 ```html
 <a href="https://password.alexjungean.com" target="_blank" rel="noopener noreferrer" class="tools-row">
