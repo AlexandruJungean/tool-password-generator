@@ -53,12 +53,11 @@ function secretNode(testId: string): HTMLElement | null {
 
 function liveRegionCopy(
   state: ReturnType<typeof useGenerator>["state"],
-  copiedIndex: ReturnType<typeof useGenerator>["copiedIndex"],
   breaches: BreachState[],
 ): string {
   const parts: string[] = [];
   if (state === "copied") {
-    parts.push(copiedIndex === "all" ? "Copied all passwords" : "Copied");
+    parts.push("Copied");
   }
   if (state === "regenerated") {
     parts.push("Generated another password");
@@ -79,16 +78,9 @@ export function PasswordApp() {
   const generator = useGenerator();
   const copyRef = useRef<HTMLButtonElement>(null);
   const didFocus = useRef(false);
-  const [hidden, setHidden] = useState<Record<number, boolean>>({});
+  const [hidden, setHidden] = useState(false);
   const extras = generator.secrets.slice(1);
-
-  function isRevealed(index: number): boolean {
-    return hidden[index] !== true;
-  }
-
-  function toggleReveal(index: number): void {
-    setHidden((current) => ({ ...current, [index]: !current[index] }));
-  }
+  const revealed = !hidden;
   const checking = generator.breaches.some((entry) => entry.status === "checking");
 
   useLayoutEffect(() => {
@@ -109,13 +101,13 @@ export function PasswordApp() {
           <p
             data-testid="generated-secret"
             className={`min-w-0 flex-1 break-all px-4 py-4 font-mono text-xl leading-relaxed text-text md:py-5 ${
-              isRevealed(0) ? "select-all" : "select-none"
+              revealed ? "select-all" : "select-none"
             }`}
           >
-            {generator.secret ? maskSecret(generator.secret, isRevealed(0)) : "\u00a0"}
+            {generator.secret ? maskSecret(generator.secret, revealed) : "\u00a0"}
           </p>
           <SecretActions
-            revealed={isRevealed(0)}
+            revealed={revealed}
             hideLabel="Hide password"
             showLabel="Show password"
             regenerateLabel="Generate another"
@@ -124,7 +116,7 @@ export function PasswordApp() {
             copyDisabled={!generator.secret}
             copyRef={copyRef}
             revealTestId="reveal-toggle"
-            onToggleReveal={() => toggleReveal(0)}
+            onToggleReveal={() => setHidden((current) => !current)}
             onRegenerate={generator.regenerate}
             onCopy={() => {
               void generator.copy(0, secretNode("generated-secret"));
@@ -144,21 +136,6 @@ export function PasswordApp() {
             >
               {checking ? "Checking…" : "Check known breaches"}
             </button>
-            {extras.length > 0 ? (
-              <button
-                type="button"
-                data-testid="copy-all"
-                aria-label={
-                  generator.copiedIndex === "all" ? "Copied all passwords" : "Copy all passwords"
-                }
-                onClick={() => {
-                  void generator.copyAll();
-                }}
-                className={secondaryButtonClass}
-              >
-                {generator.copiedIndex === "all" ? "Copied all" : "Copy all"}
-              </button>
-            ) : null}
           </div>
           {generator.strength ? (
             <p data-testid="strength-hint" className="text-xs text-text-muted">
@@ -192,25 +169,23 @@ export function PasswordApp() {
                   <p
                     data-testid={`generated-secret-${index}`}
                     className={`min-w-0 flex-1 break-all px-4 py-3 font-mono text-base text-text ${
-                      isRevealed(index) ? "select-all" : "select-none"
+                      revealed ? "select-all" : "select-none"
                     }`}
                   >
-                    {maskSecret(value, isRevealed(index))}
+                    {maskSecret(value, revealed)}
                   </p>
-                  <SecretActions
-                    revealed={isRevealed(index)}
-                    hideLabel={`Hide password ${index + 1}`}
-                    showLabel={`Show password ${index + 1}`}
-                    regenerateLabel={`Generate another password ${index + 1}`}
-                    copyLabel={`Copy password ${index + 1}`}
-                    copyText="Copy"
-                    copied={generator.copiedIndex === index}
-                    onToggleReveal={() => toggleReveal(index)}
-                    onRegenerate={() => generator.regenerateAt(index)}
-                    onCopy={() => {
-                      void generator.copy(index, secretNode(`generated-secret-${index}`));
-                    }}
-                  />
+                  <div className="flex shrink-0 items-center justify-end border-t border-white/10 px-2 py-2 md:border-t-0 md:pr-3">
+                    <button
+                      type="button"
+                      aria-label={generator.copiedIndex === index ? "Copied" : `Copy password ${index + 1}`}
+                      onClick={() => {
+                        void generator.copy(index, secretNode(`generated-secret-${index}`));
+                      }}
+                      className={copyButtonClass}
+                    >
+                      {generator.copiedIndex === index ? "Copied" : "Copy"}
+                    </button>
+                  </div>
                 </div>
                 {breachCopy(generator.breaches[index]) ? (
                   <p
@@ -228,7 +203,7 @@ export function PasswordApp() {
       ) : null}
 
       <p role="status" aria-live="polite" className="sr-only" data-testid="live-region">
-        {liveRegionCopy(generator.state, generator.copiedIndex, generator.breaches)}
+        {liveRegionCopy(generator.state, generator.breaches)}
       </p>
 
       {generator.copyFailed ? (
@@ -248,59 +223,27 @@ export function PasswordApp() {
         className="rounded-lg border border-white/[0.08] bg-white/[0.03] p-5 md:p-6"
       >
         <div className="space-y-5">
-          <div className="grid gap-2 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-center">
-            <label htmlFor="password-count" className="text-sm font-semibold text-text">
-              How many{" "}
-              <span data-testid="count-value" className="font-normal tabular-nums text-text-muted">
-                {generator.count}
-              </span>
-            </label>
-            <div>
-              <input
-                id="password-count"
-                type="range"
-                min={MIN_COUNT}
-                max={MAX_COUNT}
-                value={generator.count}
-                aria-label="How many"
-                onChange={(event) => generator.setCount(Number(event.target.value))}
-                className="h-11 w-full accent-brand"
-              />
-              <div className="flex justify-between text-xs tabular-nums text-text-muted">
-                <span>{MIN_COUNT}</span>
-                <span>{MAX_COUNT}</span>
-              </div>
-            </div>
-          </div>
+          <OptionSlider
+            id="password-count"
+            label="How many"
+            value={generator.count}
+            min={MIN_COUNT}
+            max={MAX_COUNT}
+            testId="count-value"
+            onChange={generator.setCount}
+          />
 
           {passphrase ? (
             <>
-              <div className="grid gap-2 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-center">
-                <label htmlFor="passphrase-words" className="text-sm font-semibold text-text">
-                  Word count{" "}
-                  <span data-testid="word-count-value" className="font-normal tabular-nums text-text-muted">
-                    {generator.policy.wordCount}
-                  </span>
-                </label>
-                <div>
-                  <input
-                    id="passphrase-words"
-                    type="range"
-                    min={MIN_WORD_COUNT}
-                    max={MAX_WORD_COUNT}
-                    value={generator.policy.wordCount}
-                    aria-label="Word count"
-                    onChange={(event) =>
-                      generator.setPolicy({ wordCount: Number(event.target.value) })
-                    }
-                    className="h-11 w-full accent-brand"
-                  />
-                  <div className="flex justify-between text-xs tabular-nums text-text-muted">
-                    <span>{MIN_WORD_COUNT}</span>
-                    <span>{MAX_WORD_COUNT}</span>
-                  </div>
-                </div>
-              </div>
+              <OptionSlider
+                id="passphrase-words"
+                label="Word count"
+                value={generator.policy.wordCount}
+                min={MIN_WORD_COUNT}
+                max={MAX_WORD_COUNT}
+                testId="word-count-value"
+                onChange={(wordCount) => generator.setPolicy({ wordCount })}
+              />
               <p className="text-sm text-text-muted">
                 Words from a local wordlist, separated by a hyphen. Use this
                 when you need to type or say the secret — Wi-Fi, a device
@@ -309,32 +252,15 @@ export function PasswordApp() {
             </>
           ) : (
             <>
-              <div className="grid gap-2 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-center">
-                <label htmlFor="password-length" className="text-sm font-semibold text-text">
-                  Password length{" "}
-                  <span data-testid="length-value" className="font-normal tabular-nums text-text-muted">
-                    {generator.policy.length}
-                  </span>
-                </label>
-                <div>
-                  <input
-                    id="password-length"
-                    type="range"
-                    min={MIN_LENGTH}
-                    max={MAX_LENGTH}
-                    value={generator.policy.length}
-                    aria-label="Password length"
-                    onChange={(event) =>
-                      generator.setPolicy({ length: Number(event.target.value) })
-                    }
-                    className="h-11 w-full accent-brand"
-                  />
-                  <div className="flex justify-between text-xs tabular-nums text-text-muted">
-                    <span>{MIN_LENGTH}</span>
-                    <span>{MAX_LENGTH}</span>
-                  </div>
-                </div>
-              </div>
+              <OptionSlider
+                id="password-length"
+                label="Password length"
+                value={generator.policy.length}
+                min={MIN_LENGTH}
+                max={MAX_LENGTH}
+                testId="length-value"
+                onChange={(length) => generator.setPolicy({ length })}
+              />
 
               <fieldset>
                 <legend className="mb-3 text-sm font-semibold text-text">Characters used</legend>
@@ -380,15 +306,73 @@ export function PasswordApp() {
             />
             Passphrase mode
           </label>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-          <label className="flex min-h-11 items-center gap-3 text-sm text-text">
-            <input
-              type="checkbox"
-              checked={generator.clearClipboard}
-              onChange={(event) => generator.setClearClipboard(event.target.checked)}
-            />
-            Clear clipboard after 30 seconds
-          </label>
+type OptionSliderProps = {
+  id: string;
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  testId: string;
+  onChange: (value: number) => void;
+};
+
+function OptionSlider({ id, label, value, min, max, testId, onChange }: OptionSliderProps) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft ?? String(value);
+
+  function commit(raw: string) {
+    const next = Number(raw);
+    if (Number.isFinite(next)) {
+      onChange(next);
+    }
+    setDraft(null);
+  }
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_4.75rem] items-center gap-x-3 gap-y-1 sm:grid-cols-[11rem_minmax(0,1fr)_4.75rem] sm:gap-x-4">
+      <label htmlFor={id} className="text-sm font-semibold text-text">
+        {label}
+      </label>
+      <input
+        type="number"
+        inputMode="numeric"
+        data-testid={testId}
+        min={min}
+        max={max}
+        value={shown}
+        aria-label={`${label} value`}
+        onFocus={() => setDraft(String(value))}
+        onChange={(event) => {
+          const raw = event.target.value;
+          setDraft(raw);
+          const next = Number(raw);
+          if (Number.isFinite(next) && next >= min && next <= max) {
+            onChange(next);
+          }
+        }}
+        onBlur={() => commit(shown)}
+        className="col-start-2 row-start-1 h-11 w-full rounded-md border border-white/20 bg-background-deep text-center text-lg font-semibold tabular-nums text-text [appearance:textfield] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:col-start-3 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+      />
+      <div className="col-span-2 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+        <input
+          id={id}
+          type="range"
+          min={min}
+          max={max}
+          value={value}
+          aria-label={label}
+          onChange={(event) => onChange(Number(event.target.value))}
+          className="h-11 w-full accent-brand"
+        />
+        <div className="flex justify-between text-xs tabular-nums text-text-muted">
+          <span>{min}</span>
+          <span>{max}</span>
         </div>
       </div>
     </div>

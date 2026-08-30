@@ -14,14 +14,14 @@ Cover:
 - Playwright config stays in this repo and $HOME; CI runs `npm run smoke` after e2e
 - First-page Copy and Generate another
 - Multiple passwords (1–10) keep the first secret when count increases
-- Extra-row Copy, per-row Hide and Generate another, Copy all
+- Extra-row Copy only; primary Hide and Generate another cover extras
 - Extra-row HIBP found/error uses the error color and a live region
 - Smoke: homepage `generated-secret` is a placeholder; sitemap paths
   follow BASE_URL host; HTTPS responses include HSTS
 - HIBP check sends only a five-character SHA-1 prefix
 - HIBP found / error / in-flight regenerate does not attach a stale result
 - Footer contract; 404 has Go to generator
-- Optional clipboard clear after 30s does not write storage
+- Slider values are a typed number field next to the bar
 - Local `test:e2e` rebuilds `out/` so it does not serve a stale artifact
 
 Do not print generated secrets in test output. Use policy assertions and

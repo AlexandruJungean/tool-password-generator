@@ -60,23 +60,3 @@ export async function copyText(value: string, source?: HTMLElement | null): Prom
     }
   }
 }
-
-/** Opt-in wipe. Prefers a read-back match so a later user copy is left alone. */
-export async function clearClipboardIfStill(value: string): Promise<boolean> {
-  try {
-    const current = await navigator.clipboard.readText();
-    if (current !== value) {
-      return false;
-    }
-  } catch {
-    /* read is often blocked; the opt-in still asks us to write empty */
-  }
-  try {
-    await navigator.clipboard.writeText("");
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export const CLIPBOARD_CLEAR_MS = 30_000;

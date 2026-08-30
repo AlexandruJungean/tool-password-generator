@@ -63,18 +63,20 @@ test("passphrase warns, extras copy, and HIBP found or error stay honest", async
   const extra = (await page.getByTestId("generated-secret-1").innerText()).trim();
   await page.getByRole("button", { name: "Copy password 2" }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
-  await page.getByRole("button", { name: "Copy all passwords" }).click();
-  await expect(page.getByRole("button", { name: "Copied all passwords" })).toBeVisible();
-  await page.getByRole("button", { name: "Hide password 2" }).click();
+  await expect(page.getByRole("button", { name: /Copy all/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Hide password 2/i })).toHaveCount(0);
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(secret).toHaveText("•".repeat(20));
   await expect(page.getByTestId("generated-secret-1")).toHaveText("•".repeat(20));
+  await page.getByRole("button", { name: "Show password" }).click();
   await expect(secret).toHaveText(first);
-  await page.getByRole("button", { name: "Show password 2" }).click();
   await expect(page.getByTestId("generated-secret-1")).toHaveText(extra);
-  await page.getByRole("button", { name: "Generate another password 2" }).click();
+  await page.getByRole("button", { name: "Generate another" }).click();
+  await expect(secret).not.toHaveText(first);
   await expect(page.getByTestId("generated-secret-1")).not.toHaveText(extra);
-  await expect(secret).toHaveText(first);
+  const current = (await secret.innerText()).trim();
 
-  const hex = await sha1Hex(first);
+  const hex = await sha1Hex(current);
   await page.unroute("https://api.pwnedpasswords.com/range/**");
   await page.route("https://api.pwnedpasswords.com/range/**", async (route) => {
     await route.fulfill({ status: 200, body: `${hex.slice(5)}:4\n` });

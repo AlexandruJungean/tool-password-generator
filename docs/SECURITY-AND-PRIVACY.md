@@ -20,8 +20,7 @@ XSS that reads the DOM secret, shoulder-surfing on a shared screen.
   presentation plus an explicit Copy.
 - Hide/reveal toggle for shoulder surfing; Copy still writes the real secret
 - Clipboard API first; if it fails, copy from the visible node, then a
-  transient input that is emptied and removed. Optional 30s clipboard
-  clear is session-only (no storage).
+  transient input that is emptied and removed. No delayed clipboard wipe.
 
 ## Non-goals
 

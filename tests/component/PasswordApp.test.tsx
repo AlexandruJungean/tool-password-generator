@@ -23,6 +23,9 @@ describe("PasswordApp", () => {
     const length = screen.getByRole("slider", { name: "Password length" });
     expect(length).toHaveAttribute("min", "6");
     expect(length).toHaveAttribute("max", "128");
+    expect(screen.getByTestId("length-value")).toHaveValue(20);
+    expect(screen.getByTestId("count-value")).toHaveValue(1);
+    expect(screen.queryByRole("checkbox", { name: /Clear clipboard/i })).not.toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "A–Z" })).toBeVisible();
     expect(screen.queryByText("Advanced")).not.toBeInTheDocument();
 
@@ -102,33 +105,28 @@ describe("PasswordApp", () => {
       );
       expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
     });
-
-    fireEvent.click(screen.getByRole("button", { name: "Copy all passwords" }));
-    await waitFor(() => {
-      expect(writeText).toHaveBeenLastCalledWith(
-        [
-          screen.getByTestId("generated-secret").textContent?.trim(),
-          screen.getByTestId("generated-secret-1").textContent?.trim(),
-          screen.getByTestId("generated-secret-2").textContent?.trim(),
-        ].join("\n"),
-      );
-      expect(screen.getByRole("button", { name: "Copied all passwords" })).toBeInTheDocument();
-    });
+    expect(screen.queryByRole("button", { name: /Copy all/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Hide password 2/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Generate another password 2/i })).not.toBeInTheDocument();
 
     const firstExtra = screen.getByTestId("generated-secret-1").textContent?.trim() ?? "";
-    fireEvent.click(screen.getByRole("button", { name: "Hide password 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(screen.getByTestId("generated-secret").textContent).toBe("•".repeat(20));
     expect(screen.getByTestId("generated-secret-1").textContent).toBe("•".repeat(20));
+    expect(screen.getByTestId("generated-secret-2").textContent).toBe("•".repeat(20));
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
     expect(screen.getByTestId("generated-secret").textContent?.trim()).toBe(first);
-    fireEvent.click(screen.getByRole("button", { name: "Show password 2" }));
     expect(screen.getByTestId("generated-secret-1").textContent?.trim()).toBe(firstExtra);
 
-    fireEvent.click(screen.getByRole("button", { name: "Generate another password 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Generate another" }));
     await waitFor(() => {
+      const next = screen.getByTestId("generated-secret").textContent?.trim() ?? "";
       const nextExtra = screen.getByTestId("generated-secret-1").textContent?.trim() ?? "";
+      expect(next.length).toBe(20);
+      expect(next).not.toBe(first);
       expect(nextExtra.length).toBe(20);
       expect(nextExtra).not.toBe(firstExtra);
     });
-    expect(screen.getByTestId("generated-secret").textContent?.trim()).toBe(first);
 
     fireEvent.click(screen.getByRole("button", { name: "Check known breaches" }));
     await waitFor(() => {
@@ -161,11 +159,11 @@ describe("PasswordApp", () => {
     const words = screen.getByRole("slider", { name: "Word count" });
     expect(words).toHaveAttribute("min", "4");
     expect(words).toHaveAttribute("max", "12");
-    expect(screen.getByTestId("word-count-value")).toHaveTextContent("5");
+    expect(screen.getByTestId("word-count-value")).toHaveValue(5);
 
     fireEvent.change(words, { target: { value: "8" } });
     await waitFor(() => {
-      expect(screen.getByTestId("word-count-value")).toHaveTextContent("8");
+      expect(screen.getByTestId("word-count-value")).toHaveValue(8);
       expect(screen.queryByTestId("passphrase-warning")).not.toBeInTheDocument();
     });
     expect(screen.getByTestId("strength-hint").textContent).toMatch(/Strong/);
@@ -262,31 +260,18 @@ describe("PasswordApp", () => {
     vi.unstubAllGlobals();
   });
 
-  it("can opt in to clearing the clipboard after 30 seconds", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    const readText = vi.fn().mockResolvedValue("pending");
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: { writeText, readText },
+  it("lets the user type an exact length next to the slider", async () => {
+    render(<PasswordApp />);
+    await waitFor(() => {
+      expect(screen.getByTestId("generated-secret").textContent?.trim().length).toBe(20);
     });
 
-    render(<PasswordApp />);
-    const secret = await waitFor(() => {
-      const value = screen.getByTestId("generated-secret").textContent?.trim() ?? "";
-      expect(value.length).toBe(20);
-      return value;
+    fireEvent.change(screen.getByTestId("length-value"), { target: { value: "32" } });
+    await waitFor(() => {
+      expect(screen.getByTestId("length-value")).toHaveValue(32);
+      expect(screen.getByTestId("generated-secret").textContent?.trim().length).toBe(32);
     });
-    readText.mockResolvedValue(secret);
-    fireEvent.click(screen.getByRole("checkbox", { name: "Clear clipboard after 30 seconds" }));
-    vi.useFakeTimers();
-    try {
-      fireEvent.click(screen.getByRole("button", { name: "Copy password" }));
-      await vi.runAllTimersAsync();
-      expect(writeText).toHaveBeenCalledWith(secret);
-      expect(writeText).toHaveBeenLastCalledWith("");
-    } finally {
-      vi.useRealTimers();
-    }
+    expect(screen.getByRole("slider", { name: "Password length" })).toHaveValue("32");
   });
 
   it("tells the user when the clipboard is blocked", async () => {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CLIPBOARD_CLEAR_MS, clearClipboardIfStill, copyText } from "@/lib/clipboard";
+import { copyText } from "@/lib/clipboard";
 
 describe("clipboard", () => {
   afterEach(() => {
@@ -35,20 +35,5 @@ describe("clipboard", () => {
     await expect(copyText("visible-secret", source)).resolves.toBe(true);
     expect(exec).toHaveBeenCalledWith("copy");
     expect(document.body.querySelector("input, textarea")).toBeNull();
-  });
-
-  it("clears the clipboard only when the value is still ours", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    const readText = vi.fn().mockResolvedValue("keep-me");
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: { writeText, readText },
-    });
-    await expect(clearClipboardIfStill("old-secret")).resolves.toBe(false);
-    expect(writeText).not.toHaveBeenCalled();
-    readText.mockResolvedValue("old-secret");
-    await expect(clearClipboardIfStill("old-secret")).resolves.toBe(true);
-    expect(writeText).toHaveBeenCalledWith("");
-    expect(CLIPBOARD_CLEAR_MS).toBe(30_000);
   });
 });
