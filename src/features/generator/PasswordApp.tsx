@@ -167,7 +167,7 @@ export function PasswordApp() {
           ) : null}
         </div>
         {generator.passphraseWarning ? (
-          <p data-testid="passphrase-warning" className="mt-2 text-sm text-error" role="status">
+          <p data-testid="passphrase-warning" className="mt-2 text-sm text-text-secondary" role="status">
             {generator.passphraseWarning}
           </p>
         ) : null}
@@ -302,7 +302,9 @@ export function PasswordApp() {
                 </div>
               </div>
               <p className="text-sm text-text-muted">
-                Words from a local wordlist, separated by a hyphen.
+                Words from a local wordlist, separated by a hyphen. Use this
+                when you need to type or say the secret — Wi-Fi, a device
+                login, or a master password.
               </p>
             </>
           ) : (

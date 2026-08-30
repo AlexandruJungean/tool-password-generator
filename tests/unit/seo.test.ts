@@ -7,6 +7,9 @@ describe("social and icon metadata", () => {
     const png = readFileSync("public/apple-touch-icon.png");
     expect(png.readUInt32BE(16)).toBe(180);
     expect(png.readUInt32BE(20)).toBe(180);
+    const card = readFileSync("src/app/social-card.png");
+    expect(card.readUInt32BE(16)).toBe(1200);
+    expect(card.readUInt32BE(20)).toBe(630);
     expect(THEME_COLOR).toBe("#222222");
     expect(OG_IMAGE.url).toBe("/opengraph-image");
     expect(OG_IMAGE.width).toBe(1200);

@@ -34,6 +34,44 @@ export type PwnedCheckOptions = {
   signal?: AbortSignal;
 };
 
+function isAbortError(error: unknown, signal?: AbortSignal): boolean {
+  if (signal?.aborted) {
+    return true;
+  }
+  return error instanceof Error && error.name === "AbortError";
+}
+
+const rangeInit = {
+  referrerPolicy: "no-referrer" as const,
+  credentials: "omit" as const,
+};
+
+/**
+ * Prefer padded responses. A custom header trips CORS preflight; some
+ * local / filtered browsers fail that even though a plain GET works.
+ */
+async function fetchPwnedRange(
+  fetchImpl: typeof fetch,
+  url: string,
+  signal?: AbortSignal,
+): Promise<Response> {
+  try {
+    const padded = await fetchImpl(url, {
+      ...rangeInit,
+      headers: { "Add-Padding": "true" },
+      signal,
+    });
+    if (padded.ok) {
+      return padded;
+    }
+  } catch (error) {
+    if (isAbortError(error, signal)) {
+      throw error;
+    }
+  }
+  return fetchImpl(url, { ...rangeInit, signal });
+}
+
 export async function checkPwnedCount(
   secret: string,
   fetchImpl: typeof fetch = fetch,
@@ -41,12 +79,11 @@ export async function checkPwnedCount(
 ): Promise<number> {
   const hex = await sha1Hex(secret);
   const prefix = hashPrefix(hex);
-  const response = await fetchImpl(`${HIBP_RANGE_URL}${prefix}`, {
-    headers: { "Add-Padding": "true" },
-    referrerPolicy: "no-referrer",
-    credentials: "omit",
-    signal: options.signal,
-  });
+  const response = await fetchPwnedRange(
+    fetchImpl,
+    `${HIBP_RANGE_URL}${prefix}`,
+    options.signal,
+  );
   if (!response.ok) {
     throw new Error("HIBP_UNAVAILABLE");
   }
