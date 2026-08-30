@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
 
+async function sha1Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase();
+}
+
 test("first paint can copy and generate another", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Password Generator - Tool - by Alexandru Jungean");
@@ -37,4 +45,38 @@ test("first paint can copy and generate another", async ({ page }) => {
   await expect(secret).not.toHaveText(first);
   const second = (await secret.innerText()).trim();
   expect(second.length).toBe(20);
+});
+
+test("passphrase warns, extras copy, and HIBP found or error stay honest", async ({ page }) => {
+  await page.goto("/");
+  const secret = page.getByTestId("generated-secret");
+  await expect(secret).toHaveText(/\S{20}/);
+  const first = (await secret.innerText()).trim();
+
+  await page.getByRole("slider", { name: "How many" }).fill("2");
+  await expect(page.getByTestId("generated-secret-1")).toHaveText(/\S{20}/);
+  await expect(secret).toHaveText(first);
+  await page.getByRole("button", { name: "Copy password 2" }).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+
+  const hex = await sha1Hex(first);
+  await page.unroute("https://api.pwnedpasswords.com/range/**");
+  await page.route("https://api.pwnedpasswords.com/range/**", async (route) => {
+    await route.fulfill({ status: 200, body: `${hex.slice(5)}:4\n` });
+  });
+  await page.getByRole("button", { name: "Check known breaches" }).click();
+  await expect(page.getByTestId("breach-result-0")).toHaveText("Found in known breaches (4 times).");
+
+  await page.unroute("https://api.pwnedpasswords.com/range/**");
+  await page.route("https://api.pwnedpasswords.com/range/**", async (route) => {
+    await route.fulfill({ status: 503, body: "" });
+  });
+  await page.getByRole("button", { name: "Check known breaches" }).click();
+  await expect(page.getByTestId("breach-result-0")).toHaveText("Breach check failed. Try again.");
+
+  await page.getByRole("checkbox", { name: "Passphrase mode" }).click();
+  await expect(page.getByTestId("passphrase-warning")).toHaveText(/Weaker than the default password/);
+  await expect(page.getByRole("slider", { name: "Word count" })).toHaveAttribute("min", "4");
+  await expect(page.getByRole("slider", { name: "Word count" })).toHaveAttribute("max", "12");
+  await expect(secret).toHaveText(/-/);
 });

@@ -47,11 +47,17 @@ describe("generatePassword", () => {
       excludeAmbiguous: false,
       classes: { upper: true, lower: false, digit: true, symbol: false },
     };
-    const value = generatePassword(withAmbiguous);
-    expect(value).toHaveLength(20);
-    expect([...value].every((char) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".includes(char))).toBe(
-      true,
-    );
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let sawAmbiguous = false;
+    for (let i = 0; i < 80; i += 1) {
+      const value = generatePassword(withAmbiguous);
+      expect(value).toHaveLength(20);
+      expect([...value].every((char) => alphabet.includes(char))).toBe(true);
+      if ([...value].some((char) => AMBIGUOUS_CHARS.includes(char))) {
+        sawAmbiguous = true;
+      }
+    }
+    expect(sawAmbiguous).toBe(true);
   });
 
   it("guarantees one character from each enabled class", () => {
@@ -69,10 +75,13 @@ describe("generatePassword", () => {
   });
 
   it("draws from crypto.getRandomValues and never Math.random", () => {
-    const spy = vi.spyOn(crypto, "getRandomValues");
+    const random = vi.spyOn(crypto, "getRandomValues");
+    const math = vi.spyOn(Math, "random");
     generateSecret(DEFAULT_POLICY);
-    expect(spy.mock.calls.length).toBeGreaterThan(0);
-    spy.mockRestore();
+    expect(random.mock.calls.length).toBeGreaterThan(0);
+    expect(math).not.toHaveBeenCalled();
+    random.mockRestore();
+    math.mockRestore();
   });
 
   it("does not hang on a one-character alphabet", () => {

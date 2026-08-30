@@ -26,10 +26,12 @@ Do not require a click before the first password exists.
 
 ## Options
 
+- How many (1–10)
 - Length (6–128)
 - A–Z / a–z / 0–9 / symbols
 - Exclude ambiguous
-- Passphrase mode
+- Passphrase mode (4–12 words; warn while weaker than Strong)
+- Optional Check known breaches
 
 Changing an option regenerates immediately. Invalid combo (no classes
 selected) shows an inline error and keeps the last valid password.

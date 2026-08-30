@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { PasswordApp } from "@/features/generator/PasswordApp";
+import { sha1Hex } from "@/lib/password";
 
 describe("PasswordApp", () => {
   it("shows a password immediately, keeps options visible, and copies", async () => {
@@ -94,6 +95,14 @@ describe("PasswordApp", () => {
     });
     expect(screen.getByTestId("generated-secret").textContent?.trim()).toBe(first);
 
+    fireEvent.click(screen.getByRole("button", { name: "Copy password 2" }));
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith(
+        screen.getByTestId("generated-secret-1").textContent?.trim(),
+      );
+      expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
+    });
+
     fireEvent.click(screen.getByRole("button", { name: "Check known breaches" }));
     await waitFor(() => {
       expect(screen.getByTestId("breach-result-0")).toHaveTextContent(
@@ -173,5 +182,58 @@ describe("PasswordApp", () => {
     expect(screen.queryByTestId("breach-result-0")).not.toBeInTheDocument();
 
     vi.unstubAllGlobals();
+  });
+
+  it("shows a found and an error breach result", async () => {
+    render(<PasswordApp />);
+    const secret = await waitFor(() => {
+      const value = screen.getByTestId("generated-secret").textContent?.trim() ?? "";
+      expect(value.length).toBe(20);
+      return value;
+    });
+    const hex = await sha1Hex(secret);
+    const fetchImpl = vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => `${hex.slice(5)}:4\n`,
+    });
+    vi.stubGlobal("fetch", fetchImpl);
+
+    fireEvent.click(screen.getByRole("button", { name: "Check known breaches" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("breach-result-0")).toHaveTextContent(
+        "Found in known breaches (4 times).",
+      );
+    });
+
+    fetchImpl.mockResolvedValueOnce({ ok: false, text: async () => "" });
+    fireEvent.click(screen.getByRole("button", { name: "Check known breaches" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("breach-result-0")).toHaveTextContent("Breach check failed. Try again.");
+    });
+
+    vi.unstubAllGlobals();
+  });
+
+  it("tells the user when the clipboard is blocked", async () => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: vi.fn().mockRejectedValue(new Error("denied")),
+      },
+    });
+    Object.defineProperty(document, "execCommand", {
+      configurable: true,
+      value: () => false,
+    });
+
+    render(<PasswordApp />);
+    await waitFor(() => {
+      expect(screen.getByTestId("generated-secret").textContent?.trim().length).toBe(20);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy password" }));
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("Clipboard is blocked");
+    });
   });
 });

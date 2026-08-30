@@ -3,7 +3,7 @@
 **Repository:** `tool-password-generator`
 **Production domain:** `https://password.alexjungean.com`
 **Status:** production live at https://password.alexjungean.com
-**Updated:** 2026-08-29
+**Updated:** 2026-08-30
 
 ## 1. Product decision
 
@@ -13,16 +13,18 @@ k-anonymity breach check can run in the browser.
 
 ## 2. MVP scope
 
-- Immediate generation on first paint (client component, no flicker of empty).
+- Client generation after hydrate. Static HTML is a non-breaking space
+  placeholder so the artifact never contains a secret.
 - Copy to clipboard with a short “Copied” confirmation.
 - Generate another without changing options.
 - Default policy: length 20; A–Z, a–z, 0–9, symbols; exclude `0 O 1 l I`.
 - Guarantee at least one character from each enabled class.
 - Visible options: length slider (6–128), class toggles, ambiguous
-  toggle, passphrase mode (5 words, separator `-`).
-- Honest entropy/strength hint from the actual policy, not a guess bar
-  that ignores the options.
-- Legal pages: `/privacy`, `/terms`.
+  toggle, how many (1–10), passphrase mode (4–12 words, separator `-`).
+- Honest entropy/strength hint from the actual policy. Passphrase mode
+  warns while it is weaker than Strong.
+- Optional HIBP check: prefix only, abort in-flight checks on regenerate.
+- Legal pages: `/privacy`, `/terms`, `/cookies`, `/legal`.
 
 ## 3. Explicit non-goals
 
@@ -35,7 +37,7 @@ k-anonymity breach check can run in the browser.
 ## 4. Routes
 
 - `/` — generator
-- `/privacy`, `/terms`
+- `/privacy`, `/terms`, `/cookies`, `/legal`
 - No `/api/*` that accepts a password
 
 ## 5. Technical boundaries
@@ -44,7 +46,7 @@ k-anonymity breach check can run in the browser.
 - CSPRNG: `crypto.getRandomValues` with rejection sampling so charset
   modulo bias does not appear.
 - Wordlist for passphrase mode is bundled locally (EFF-style short list
-  or equivalent; license must allow it).
+  or equivalent; license must allow it). No hyphenated words.
 - Clipboard: `navigator.clipboard.writeText` with a visible fallback.
 
 ## 6. Phases
@@ -72,7 +74,7 @@ Passphrase mode, strength copy, legal pages, footer tests.
 
 ## 7. Definition of done
 
-- First paint shows a password; Copy works; options stay visible.
+- First client paint shows a password; Copy works; options stay visible.
 - Tests prove CSPRNG path and “one of each class”.
 - No network request contains the generated secret.
 - Footer contract passes. Lint, typecheck, tests, and build pass.

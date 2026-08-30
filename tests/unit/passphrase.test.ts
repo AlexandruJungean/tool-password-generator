@@ -39,6 +39,8 @@ describe("generatePassphrase", () => {
 
   it("uses only the bundled wordlist size", () => {
     expect(WORDLIST).toHaveLength(1296);
+    expect(WORDLIST.some((word) => word.includes("-"))).toBe(false);
+    expect(new Set(WORDLIST).size).toBe(WORDLIST.length);
   });
 
   it("honors the requested word count", () => {

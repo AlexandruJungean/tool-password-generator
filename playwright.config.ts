@@ -40,10 +40,12 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   webServer: {
-    command: `PORT=${port} node --experimental-strip-types scripts/serve-artifact.ts`,
+    command: process.env.CI
+      ? `PORT=${port} node --experimental-strip-types scripts/serve-artifact.ts`
+      : `npm run build && PORT=${port} node --experimental-strip-types scripts/serve-artifact.ts`,
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    reuseExistingServer: false,
+    timeout: 180_000,
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 });

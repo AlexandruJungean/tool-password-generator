@@ -1,36 +1,43 @@
 # Password Generator
 
-A planned local password generator. Strong defaults on the first viewport.
-Nothing leaves the browser.
+A browser-local password and passphrase generator. Strong defaults on the
+first viewport. Nothing leaves the browser except an optional five-character
+HIBP hash prefix.
 
 **URL:** <https://password.alexjungean.com>
 **Local WSL path:** `~/projects/tool-password-generator`
 **GitHub:** `git@github.com:AlexandruJungean/tool-password-generator.git`
-**Status:** production live; generate-and-copy slice on the password subdomain
+**Status:** production live at the password subdomain
 
 > Generate a strong password. Copy it. Leave.
 
-## Approved MVP
+## What ships
 
-- Homepage shows a generated password immediately. No account, no form to
-  start.
+- Homepage shows a generated password after hydrate. No account, no form to
+  start. The static HTML is a placeholder so the secret is never in the
+  artifact.
 - Primary action is **Copy password**, attached to the generated field.
 - Default: 20 characters, upper + lower + digits + symbols, ambiguous
   characters excluded (`0O1lI`).
 - Entropy comes from `crypto.getRandomValues` only. Never `Math.random`.
 - Options stay visible: length (6–128), character classes, exclude ambiguous,
-  passphrase mode (wordlist).
+  how many (1–10), passphrase mode (4–12 local wordlist words).
+- Optional k-anonymity breach check: SHA-1 in the browser, first five hex
+  characters to `api.pwnedpasswords.com`, never the password.
 - No server route that receives or stores the password.
 - No password manager, vault, or sync.
 
-
 ## Suite chrome
 
-Copy header, footer, tokens, and `.page-shell` from matured `tool-compression`. See [docs/SHARED-SUITE.md](docs/SHARED-SUITE.md). UX on `/` first; list on [alexjungean.com/tools](https://alexjungean.com/tools) only after the app is live.
+Header, footer, tokens, and `.page-shell` match `tool-compression`. See
+[docs/SHARED-SUITE.md](docs/SHARED-SUITE.md). Listing on
+[alexjungean.com/tools](https://alexjungean.com/tools) is a change in
+`alexandru-jungean-website`, not this repo.
+
 ## Stack
 
-Next.js App Router, TypeScript, Tailwind CSS, Netlify. Fully client-side.
-No Supabase and no R2 in MVP. Git origin stays SSH.
+Next.js App Router, TypeScript, Tailwind CSS, Netlify static export.
+No Supabase and no R2. Git origin stays SSH.
 
 ## Read first
 

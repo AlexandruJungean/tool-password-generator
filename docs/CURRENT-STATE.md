@@ -1,8 +1,11 @@
 # Current state
 
 **Date:** 2026-08-30
-**Stage:** Production serves Password Generator with multi-generate and optional HIBP check
-**Next action:** commit/push if you want GitHub Actions to run. List the tool on `alexjungean.com/tools` when you want.
+**Stage:** Production serves Password Generator with multi-generate, passphrase
+word count, and optional HIBP check
+**Next action:** add the Open row on `alexjungean.com/tools` in
+`alexandru-jungean-website` (`tools.html`, `llms.txt`, `llms-full.txt`). That
+repo is not this workspace.
 
 | Item | Status |
 |---|---|
@@ -16,10 +19,10 @@
 | Default Netlify URL | `https://password-alexjungean.netlify.app` |
 | Published deploy | `6a934f4b55a6495dcce5dc61` (exact local `out/`, no Netlify rebuild) |
 | Git-triggered builds | not connected |
-| GitHub Actions | workflow added locally (`.github/workflows/ci.yml`); CI only, no deploy |
+| GitHub Actions | `.github/workflows/ci.yml` on `origin/main`; CI only, no deploy |
 | Supabase / R2 | not provisioned |
 | Search Console | verified by you |
-| Suite index | you will add the Open row when you want |
+| Suite index | specified in `docs/SEO-AND-CONTENT.md`; not published yet |
 
 The live site is a restore of the smoked draft, not a second upload and not a
 host rebuild. The exact-artifact steps are in `docs/DEPLOYMENT.md`.
@@ -51,12 +54,12 @@ Smoke is HTTP-only: no script execution and no generated secret in requests.
 |---|---|
 | `npm run lint` | pass |
 | `npm run typecheck` | pass |
-| `npm test` | 10 files, 27 tests pass |
-| `npm run build` | pass |
-| `npm run test:e2e` | 6 passed |
+| `npm test` | 10 files, 34 tests pass |
+| `npm run build` | pass (re-run after this change before e2e) |
+| `npm run test:e2e` | local e2e rebuilds `out/` first |
 | `npm run smoke` | pass against the draft and production |
 
 ## Open gates
 
-1. List Password Generator on `https://alexjungean.com/tools` when you want
-2. Commit/push to activate GitHub Actions CI
+1. List Password Generator on `https://alexjungean.com/tools` in
+   `alexandru-jungean-website` (snippet in `docs/SEO-AND-CONTENT.md`)

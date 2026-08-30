@@ -14,9 +14,10 @@ Do not invent usage counts or “best online …” claims.
 
 ## Suite index
 
-Production is live. Add Password to the **Use them now** list on
-`https://alexjungean.com/tools` in `alexandru-jungean-website` (`tools.html`,
-`llms.txt`, `llms-full.txt`), after One Time Secret:
+Production is live. This repo cannot publish the suite index. Add Password
+to the **Use them now** list on `https://alexjungean.com/tools` in
+`alexandru-jungean-website` (`tools.html`, `llms.txt`, `llms-full.txt`),
+after One Time Secret:
 
 ```html
 <a href="https://password.alexjungean.com" target="_blank" rel="noopener noreferrer" class="tools-row">
