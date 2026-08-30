@@ -1,6 +1,7 @@
 export const LEGAL = {
   productName: "Password Generator",
   serviceUrl: "https://password.alexjungean.com",
+  defaultHostUrl: "https://password-alexjungean.netlify.app",
   operatorLegalName: "Jungean-Herman Marius-Alexandru",
   operatorPublicName: "Alexandru Jungean",
   operatorCountry: "Romania",
@@ -20,10 +21,17 @@ export const LEGAL = {
   anpcUrl: "https://anpc.ro",
   effectiveDate: "30 August 2026",
   effectiveDateRo: "30 august 2026",
-  version: "1.1",
+  version: "1.2",
   hibpName: "Have I Been Pwned",
   hibpUrl: "https://haveibeenpwned.com",
   hibpPrivacyUrl: "https://haveibeenpwned.com/Privacy",
+  hibpRangeHost: "api.pwnedpasswords.com",
+  effAttribution: "Electronic Frontier Foundation",
+  effWordlistName: "EFF Short Wordlist #1",
+  effWordlistUrl: "https://www.eff.org/files/2016/09/08/eff_short_wordlist_1.txt",
+  effCopyrightUrl: "https://www.eff.org/copyright",
+  effLicenseName: "CC BY 3.0 US",
+  effLicenseUrl: "https://creativecommons.org/licenses/by/3.0/us/",
 } as const;
 
 export const LEGAL_DOCUMENTS = [

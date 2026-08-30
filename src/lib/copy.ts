@@ -58,8 +58,9 @@ export const COPY = {
     Strong: "Strong",
     "Very strong": "Very strong",
   } satisfies Record<StrengthBand, string>,
+  strengthBits: (bits: number) => `About ${Math.round(bits)} bits`,
   strength: (bits: number, band: StrengthBand) =>
-    `About ${Math.round(bits)} bits · ${COPY.band[band]}`,
+    `${COPY.strengthBits(bits)} · ${COPY.band[band]}`,
 };
 
 export function breachLine(state: BreachCopyState | undefined): string | null {

@@ -31,6 +31,8 @@ describe("PasswordApp", () => {
       "Sends only a 5-character hash prefix, never the password.",
     );
     expect(screen.getByTestId("preset-default")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("strength-band")).toHaveTextContent("Very strong");
+    expect(screen.getByTestId("strength-band")).toHaveClass("text-ok");
     expect(screen.queryByText("Advanced")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Copy password" }));
@@ -160,6 +162,8 @@ describe("PasswordApp", () => {
     expect(screen.getByTestId("passphrase-warning")).toHaveTextContent(
       "Weaker than the default password. Add words for a stronger phrase.",
     );
+    expect(screen.getByTestId("strength-band")).toHaveTextContent("Fair");
+    expect(screen.getByTestId("strength-band")).toHaveClass("text-warning");
     const words = screen.getByRole("slider", { name: "Word count" });
     expect(words).toHaveAttribute("min", "4");
     expect(words).toHaveAttribute("max", "12");
@@ -171,6 +175,7 @@ describe("PasswordApp", () => {
       expect(screen.queryByTestId("passphrase-warning")).not.toBeInTheDocument();
     });
     expect(screen.getByTestId("strength-hint").textContent).toMatch(/Strong/);
+    expect(screen.getByTestId("strength-band")).toHaveClass("text-ok");
   });
 
   it("does not apply a stale breach result after regenerate", async () => {
@@ -314,6 +319,8 @@ describe("PasswordApp", () => {
       expect(screen.getByTestId("generated-secret").textContent?.trim()).toMatch(/^\d{6}$/);
     });
     expect(screen.getByTestId("preset-pin")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("strength-band")).toHaveTextContent("Weak");
+    expect(screen.getByTestId("strength-band")).toHaveClass("text-error");
 
     fireEvent.click(screen.getByTestId("preset-default"));
     fireEvent.change(screen.getByTestId("exclude-chars"), { target: { value: "@%" } });

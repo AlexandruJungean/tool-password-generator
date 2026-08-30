@@ -35,6 +35,16 @@ function breachResultClass(state: BreachState | undefined): string {
   return state?.status === "found" || state?.status === "error" ? "text-error" : "text-text-muted";
 }
 
+function strengthBandClass(band: keyof typeof COPY.band): string {
+  if (band === "Weak") {
+    return "font-semibold text-error";
+  }
+  if (band === "Fair") {
+    return "font-semibold text-warning";
+  }
+  return "font-semibold text-ok";
+}
+
 function secretNode(testId: string): HTMLElement | null {
   const node = document.querySelector(`[data-testid="${testId}"]`);
   return node instanceof HTMLElement ? node : null;
@@ -156,7 +166,10 @@ export function PasswordApp() {
           </div>
           {generator.bits !== null && generator.band ? (
             <p data-testid="strength-hint" className="text-xs text-text-muted">
-              {COPY.strength(generator.bits, generator.band)}
+              {COPY.strengthBits(generator.bits)} ·{" "}
+              <span data-testid="strength-band" className={strengthBandClass(generator.band)}>
+                {COPY.band[generator.band]}
+              </span>
             </p>
           ) : null}
         </div>

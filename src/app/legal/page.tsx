@@ -50,6 +50,12 @@ export default function LegalNoticePage() {
                 </LegalLink>,
               ],
               [
+                "Default host URL",
+                <LegalLink key="host" href={LEGAL.defaultHostUrl}>
+                  {LEGAL.defaultHostUrl}
+                </LegalLink>,
+              ],
+              [
                 "Portfolio",
                 <LegalLink key="portfolio" href={LEGAL.portfolioUrl}>
                   {LEGAL.portfolioUrl}
@@ -77,7 +83,8 @@ export default function LegalNoticePage() {
 
         <LegalArticle id="en-hosting" title="3. Hosting">
           <p>
-            The published static artifact is hosted by {LEGAL.hostName}. Privacy information:{" "}
+            The published static artifact is hosted by {LEGAL.hostName} at {LEGAL.serviceUrl} and{" "}
+            {LEGAL.defaultHostUrl}. Privacy information:{" "}
             <LegalLink href={LEGAL.hostPrivacyUrl}>{LEGAL.hostPrivacyUrl}</LegalLink>.
           </p>
         </LegalArticle>
@@ -85,8 +92,14 @@ export default function LegalNoticePage() {
         <LegalArticle id="en-ip" title="4. Intellectual property">
           <p>
             © {new Date().getFullYear()} {LEGAL.operatorLegalName}. All rights reserved, except
-            rights granted by third-party licences (including font licences and the EFF short
-            wordlist).
+            rights granted by third-party licences (including font licences).
+          </p>
+          <p>
+            Passphrase mode uses the {LEGAL.effWordlistName} by the {LEGAL.effAttribution}, licensed
+            under {LEGAL.effLicenseName}. Wordlist:{" "}
+            <LegalLink href={LEGAL.effWordlistUrl}>{LEGAL.effWordlistUrl}</LegalLink>. Licence:{" "}
+            <LegalLink href={LEGAL.effLicenseUrl}>{LEGAL.effLicenseUrl}</LegalLink>. Attribution
+            page: <LegalLink href={LEGAL.effCopyrightUrl}>{LEGAL.effCopyrightUrl}</LegalLink>.
           </p>
         </LegalArticle>
 
@@ -120,7 +133,17 @@ export default function LegalNoticePage() {
           <p>
             Prestatorul este {LEGAL.operatorLegalName} ({LEGAL.operatorPublicName}), persoană fizică
             din România. Serviciu: {LEGAL.productName},{" "}
-            <LegalLink href={LEGAL.serviceUrl}>{LEGAL.serviceUrl}</LegalLink>.
+            <LegalLink href={LEGAL.serviceUrl}>{LEGAL.serviceUrl}</LegalLink>. URL implicit de
+            hosting: <LegalLink href={LEGAL.defaultHostUrl}>{LEGAL.defaultHostUrl}</LegalLink>.
+          </p>
+        </LegalArticle>
+        <LegalArticle id="ro-ip" title="2. Proprietate intelectuală">
+          <p>
+            Modul passphrase folosește {LEGAL.effWordlistName} de la {LEGAL.effAttribution}, licență{" "}
+            {LEGAL.effLicenseName}:{" "}
+            <LegalLink href={LEGAL.effWordlistUrl}>{LEGAL.effWordlistUrl}</LegalLink>,{" "}
+            <LegalLink href={LEGAL.effLicenseUrl}>{LEGAL.effLicenseUrl}</LegalLink>,{" "}
+            <LegalLink href={LEGAL.effCopyrightUrl}>{LEGAL.effCopyrightUrl}</LegalLink>.
           </p>
         </LegalArticle>
       </LegalTranslation>

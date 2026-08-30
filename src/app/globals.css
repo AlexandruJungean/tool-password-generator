@@ -9,6 +9,8 @@
   --color-text-secondary: #bfbfbf;
   --color-text-muted: #9a9a9a;
   --color-error: #d66f6f;
+  --color-warning: #c9a06a;
+  --color-ok: #7aa67a;
   --color-product-accent: #f43f5e;
   --color-rule: #474644;
   --font-display: var(--font-clash), "Clash Display", ui-sans-serif, system-ui, sans-serif;
