@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type Ref } from "react";
+import { useLayoutEffect, useRef, useState, type PointerEvent, type Ref } from "react";
 import { breachLine, COPY } from "@/lib/copy";
 import {
   CHAR_CLASSES,
@@ -17,6 +17,25 @@ import {
   type PresetId,
 } from "@/lib/password";
 import { type BreachState, useGenerator } from "./useGenerator";
+
+/** Ignore tap-to-seek on coarse pointers so a scroll that lands on a slider does not regenerate. */
+const SLIDER_DRAG_PX = 12;
+
+function isCoarsePointerType(pointerType: string): boolean {
+  return pointerType === "touch" || pointerType === "pen";
+}
+
+function isHorizontalSliderDrag(dx: number, dy: number): boolean {
+  return Math.abs(dx) >= SLIDER_DRAG_PX && Math.abs(dx) > Math.abs(dy);
+}
+
+type SliderGesture = {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  startValue: number;
+  dragging: boolean;
+};
 
 const iconButtonClass =
   "grid h-11 w-11 shrink-0 place-items-center rounded-md text-text-muted transition-colors hover:bg-white/[0.06] hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
@@ -401,14 +420,40 @@ type OptionSliderProps = {
 
 function OptionSlider({ id, label, value, min, max, testId, onChange }: OptionSliderProps) {
   const [draft, setDraft] = useState<string | null>(null);
+  const sliderRef = useRef<HTMLInputElement>(null);
+  const gestureRef = useRef<SliderGesture | null>(null);
   const shown = draft ?? String(value);
+
+  function applyValue(next: number) {
+    if (next !== value) {
+      onChange(next);
+    }
+  }
 
   function commit(raw: string) {
     const next = Number(raw);
     if (Number.isFinite(next)) {
-      onChange(next);
+      applyValue(next);
     }
     setDraft(null);
+  }
+
+  function restoreSlider(startValue: number) {
+    const node = sliderRef.current;
+    if (node) {
+      node.value = String(startValue);
+    }
+  }
+
+  function endGesture(event: PointerEvent<HTMLInputElement>) {
+    const gesture = gestureRef.current;
+    if (!gesture || gesture.pointerId !== event.pointerId) {
+      return;
+    }
+    if (!gesture.dragging) {
+      restoreSlider(gesture.startValue);
+    }
+    gestureRef.current = null;
   }
 
   return (
@@ -430,7 +475,7 @@ function OptionSlider({ id, label, value, min, max, testId, onChange }: OptionSl
           setDraft(raw);
           const next = Number(raw);
           if (Number.isFinite(next) && next >= min && next <= max) {
-            onChange(next);
+            applyValue(next);
           }
         }}
         onBlur={() => commit(shown)}
@@ -438,14 +483,46 @@ function OptionSlider({ id, label, value, min, max, testId, onChange }: OptionSl
       />
       <div className="col-span-2 sm:col-span-1 sm:col-start-2 sm:row-start-1">
         <input
+          ref={sliderRef}
           id={id}
           type="range"
           min={min}
           max={max}
           value={value}
           aria-label={label}
-          onChange={(event) => onChange(Number(event.target.value))}
-          className="h-11 w-full accent-brand"
+          className="h-11 w-full touch-pan-y accent-brand"
+          onPointerDown={(event) => {
+            if (!isCoarsePointerType(event.pointerType)) {
+              return;
+            }
+            gestureRef.current = {
+              pointerId: event.pointerId,
+              startX: event.clientX,
+              startY: event.clientY,
+              startValue: value,
+              dragging: false,
+            };
+          }}
+          onPointerMove={(event) => {
+            const gesture = gestureRef.current;
+            if (!gesture || gesture.pointerId !== event.pointerId || gesture.dragging) {
+              return;
+            }
+            if (isHorizontalSliderDrag(event.clientX - gesture.startX, event.clientY - gesture.startY)) {
+              gesture.dragging = true;
+            }
+          }}
+          onPointerUp={endGesture}
+          onPointerCancel={endGesture}
+          onChange={(event) => {
+            const next = Number(event.target.value);
+            const gesture = gestureRef.current;
+            if (gesture && !gesture.dragging) {
+              restoreSlider(gesture.startValue);
+              return;
+            }
+            applyValue(next);
+          }}
         />
         <div className="flex justify-between text-xs tabular-nums text-text-muted">
           <span>{min}</span>

@@ -4,6 +4,7 @@ import {
   matchingPreset,
   passwordPolicyIssue,
   POLICY_PRESETS,
+  policiesEqual,
   policyErrorMessage,
   policyIssue,
   sanitizeExcludeChars,
@@ -46,6 +47,13 @@ describe("passwordPolicyIssue", () => {
         excludeChars: POLICY_PRESETS.default.excludeChars + "!@#$%^&*()-_=+[]{};:,.<>?",
       }),
     ).toBe("empty-alphabet");
+  });
+});
+
+describe("policiesEqual", () => {
+  it("is true for the same values and false when length changes", () => {
+    expect(policiesEqual(DEFAULT_POLICY, { ...DEFAULT_POLICY })).toBe(true);
+    expect(policiesEqual(DEFAULT_POLICY, { ...DEFAULT_POLICY, length: 19 })).toBe(false);
   });
 });
 

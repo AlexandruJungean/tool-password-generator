@@ -22,6 +22,7 @@ export {
   enabledClassIds,
   isPolicyValid,
   matchingPreset,
+  policiesEqual,
   passwordPolicyIssue,
   policyAlphabet,
   policyErrorMessage,

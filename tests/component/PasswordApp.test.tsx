@@ -270,6 +270,64 @@ describe("PasswordApp", () => {
     vi.unstubAllGlobals();
   });
 
+  it("does not regenerate when a length field is focused and blurred unchanged", async () => {
+    render(<PasswordApp />);
+    const secret = await waitFor(() => {
+      const value = screen.getByTestId("generated-secret").textContent?.trim() ?? "";
+      expect(value.length).toBe(20);
+      return value;
+    });
+
+    const field = screen.getByTestId("length-value");
+    fireEvent.focus(field);
+    fireEvent.blur(field);
+    expect(screen.getByTestId("generated-secret").textContent?.trim()).toBe(secret);
+  });
+
+  it("ignores a touch tap or vertical swipe on a slider", async () => {
+    render(<PasswordApp />);
+    const secret = await waitFor(() => {
+      const value = screen.getByTestId("generated-secret").textContent?.trim() ?? "";
+      expect(value.length).toBe(20);
+      return value;
+    });
+
+    const length = screen.getByRole("slider", { name: "Password length" });
+    expect(length).toHaveClass("touch-pan-y");
+
+    fireEvent.pointerDown(length, { pointerType: "touch", pointerId: 1, clientX: 40, clientY: 10 });
+    fireEvent.change(length, { target: { value: "64" } });
+    fireEvent.pointerUp(length, { pointerType: "touch", pointerId: 1, clientX: 42, clientY: 12 });
+    expect(length).toHaveValue("20");
+    expect(screen.getByTestId("length-value")).toHaveValue(20);
+    expect(screen.getByTestId("generated-secret").textContent?.trim()).toBe(secret);
+
+    fireEvent.pointerDown(length, { pointerType: "touch", pointerId: 2, clientX: 40, clientY: 10 });
+    fireEvent.pointerMove(length, { pointerType: "touch", pointerId: 2, clientX: 42, clientY: 40 });
+    fireEvent.change(length, { target: { value: "64" } });
+    fireEvent.pointerCancel(length, { pointerType: "touch", pointerId: 2, clientX: 42, clientY: 40 });
+    expect(length).toHaveValue("20");
+    expect(screen.getByTestId("generated-secret").textContent?.trim()).toBe(secret);
+  });
+
+  it("applies a length change after a horizontal touch drag", async () => {
+    render(<PasswordApp />);
+    await waitFor(() => {
+      expect(screen.getByTestId("generated-secret").textContent?.trim().length).toBe(20);
+    });
+
+    const length = screen.getByRole("slider", { name: "Password length" });
+    fireEvent.pointerDown(length, { pointerType: "touch", pointerId: 1, clientX: 40, clientY: 10 });
+    fireEvent.pointerMove(length, { pointerType: "touch", pointerId: 1, clientX: 60, clientY: 12 });
+    fireEvent.change(length, { target: { value: "64" } });
+    fireEvent.pointerUp(length, { pointerType: "touch", pointerId: 1, clientX: 60, clientY: 12 });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("length-value")).toHaveValue(64);
+      expect(screen.getByTestId("generated-secret").textContent?.trim().length).toBe(64);
+    });
+  });
+
   it("lets the user type an exact length next to the slider", async () => {
     render(<PasswordApp />);
     await waitFor(() => {

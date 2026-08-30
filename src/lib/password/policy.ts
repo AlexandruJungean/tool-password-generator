@@ -69,6 +69,21 @@ export const POLICY_PRESETS: Record<PresetId, PasswordPolicy> = {
 
 export const PRESET_IDS = Object.keys(POLICY_PRESETS) as PresetId[];
 
+export function policiesEqual(left: PasswordPolicy, right: PasswordPolicy): boolean {
+  return (
+    left.mode === right.mode &&
+    left.length === right.length &&
+    left.wordCount === right.wordCount &&
+    left.separator === right.separator &&
+    left.excludeAmbiguous === right.excludeAmbiguous &&
+    left.excludeChars === right.excludeChars &&
+    left.classes.upper === right.classes.upper &&
+    left.classes.lower === right.classes.lower &&
+    left.classes.digit === right.classes.digit &&
+    left.classes.symbol === right.classes.symbol
+  );
+}
+
 export function matchingPreset(policy: PasswordPolicy): PresetId | null {
   for (const id of PRESET_IDS) {
     const preset = POLICY_PRESETS[id];

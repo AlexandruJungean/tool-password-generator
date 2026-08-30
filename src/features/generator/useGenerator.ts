@@ -15,6 +15,7 @@ import {
   generateSecret,
   isPolicyValid,
   passphraseStrengthWarning,
+  policiesEqual,
   policyIssue,
   type PasswordPolicy,
 } from "@/lib/password";
@@ -95,6 +96,9 @@ export function useGenerator() {
   const setPolicy = useCallback(
     (patch: Partial<PasswordPolicy> | ((current: PasswordPolicy) => PasswordPolicy)) => {
       const next = nextPolicy(policyRef.current, patch);
+      if (policiesEqual(policyRef.current, next)) {
+        return;
+      }
       policyRef.current = next;
       setPolicyState(next);
       if (isPolicyValid(next)) {
@@ -114,6 +118,9 @@ export function useGenerator() {
   const setCount = useCallback(
     (nextCount: number) => {
       const next = clampCount(nextCount);
+      if (next === count) {
+        return;
+      }
       setCountState(next);
       if (!isPolicyValid(policy)) {
         return;
@@ -128,7 +135,7 @@ export function useGenerator() {
       setBreaches(idleBreaches(next));
       setCopiedIndex(null);
     },
-    [invalidateChecks, policy],
+    [count, invalidateChecks, policy],
   );
 
   const regenerate = useCallback(() => {
