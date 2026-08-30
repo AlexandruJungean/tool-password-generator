@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FOOTER_LEGAL_LINKS, INDEXABLE_PATHS, LEGAL, LEGAL_DOCUMENTS } from "@/lib/legal";
 
@@ -29,5 +30,11 @@ describe("legal constants", () => {
       "Cookies",
       "Legal notice",
     ]);
+  });
+
+  it("does not claim the Romanian legal text is a complete translation", () => {
+    const source = readFileSync("src/components/legal/LegalDocument.tsx", "utf8");
+    expect(source).not.toMatch(/traducerea completă/);
+    expect(source).toMatch(/versiune rezumată în limba română/);
   });
 });

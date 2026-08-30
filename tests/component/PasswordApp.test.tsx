@@ -108,4 +108,70 @@ describe("PasswordApp", () => {
 
     vi.unstubAllGlobals();
   });
+
+  it("warns in passphrase mode until the word count is strong", async () => {
+    render(<PasswordApp />);
+    await waitFor(() => {
+      expect(screen.getByTestId("generated-secret").textContent?.trim().length).toBe(20);
+    });
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Passphrase mode" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("generated-secret").textContent).toMatch(/-/);
+    });
+    expect(screen.getByTestId("passphrase-warning")).toHaveTextContent(
+      "Weaker than the default password. Add words for a stronger phrase.",
+    );
+    const words = screen.getByRole("slider", { name: "Word count" });
+    expect(words).toHaveAttribute("min", "4");
+    expect(words).toHaveAttribute("max", "12");
+    expect(screen.getByTestId("word-count-value")).toHaveTextContent("5");
+
+    fireEvent.change(words, { target: { value: "8" } });
+    await waitFor(() => {
+      expect(screen.getByTestId("word-count-value")).toHaveTextContent("8");
+      expect(screen.queryByTestId("passphrase-warning")).not.toBeInTheDocument();
+    });
+    expect(screen.getByTestId("strength-hint").textContent).toMatch(/Strong/);
+  });
+
+  it("does not apply a stale breach result after regenerate", async () => {
+    let resolveFetch: ((value: { ok: boolean; text: () => Promise<string> }) => void) | undefined;
+    const fetchImpl = vi.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveFetch = resolve;
+        }),
+    );
+    vi.stubGlobal("fetch", fetchImpl);
+
+    render(<PasswordApp />);
+    await waitFor(() => {
+      expect(screen.getByTestId("generated-secret").textContent?.trim().length).toBe(20);
+    });
+    const first = screen.getByTestId("generated-secret").textContent?.trim() ?? "";
+
+    fireEvent.click(screen.getByRole("button", { name: "Check known breaches" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("breach-result-0")).toHaveTextContent("Checking known breaches");
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Generate another" }));
+    await waitFor(() => {
+      const next = screen.getByTestId("generated-secret").textContent?.trim() ?? "";
+      expect(next.length).toBe(20);
+      expect(next).not.toBe(first);
+    });
+    expect(screen.queryByTestId("breach-result-0")).not.toBeInTheDocument();
+
+    expect(fetchImpl).toHaveBeenCalled();
+    resolveFetch?.({ ok: true, text: async () => "DEADB:9\n" });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
+    expect(screen.queryByText(/Found in known breaches/)).not.toBeInTheDocument();
+    expect(screen.queryByTestId("breach-result-0")).not.toBeInTheDocument();
+
+    vi.unstubAllGlobals();
+  });
 });

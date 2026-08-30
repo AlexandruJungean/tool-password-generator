@@ -6,6 +6,8 @@ export const DEFAULT_LENGTH = 20;
 export const MIN_COUNT = 1;
 export const MAX_COUNT = 10;
 export const DEFAULT_COUNT = 1;
+export const MIN_WORD_COUNT = 4;
+export const MAX_WORD_COUNT = 12;
 export const DEFAULT_WORD_COUNT = 5;
 export const DEFAULT_SEPARATOR = "-";
 
@@ -72,11 +74,18 @@ export function clampCount(count: number): number {
   return Math.min(MAX_COUNT, Math.max(MIN_COUNT, Math.round(count)));
 }
 
+export function clampWordCount(wordCount: number): number {
+  if (!Number.isFinite(wordCount)) {
+    return DEFAULT_WORD_COUNT;
+  }
+  return Math.min(MAX_WORD_COUNT, Math.max(MIN_WORD_COUNT, Math.round(wordCount)));
+}
+
 export type PolicyIssue = "no-classes" | "empty-alphabet" | "length-too-short";
 
 export function policyIssue(policy: PasswordPolicy): PolicyIssue | null {
   if (policy.mode === "passphrase") {
-    return policy.wordCount >= 1 ? null : "length-too-short";
+    return policy.wordCount >= MIN_WORD_COUNT ? null : "length-too-short";
   }
   const ids = enabledClassIds(policy);
   if (ids.length === 0) {

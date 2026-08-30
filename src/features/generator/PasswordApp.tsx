@@ -5,8 +5,10 @@ import {
   CHAR_CLASSES,
   MAX_COUNT,
   MAX_LENGTH,
+  MAX_WORD_COUNT,
   MIN_COUNT,
   MIN_LENGTH,
+  MIN_WORD_COUNT,
   type CharClassId,
 } from "@/lib/password";
 import { type BreachState, useGenerator } from "./useGenerator";
@@ -122,6 +124,11 @@ export function PasswordApp() {
             </p>
           ) : null}
         </div>
+        {generator.passphraseWarning ? (
+          <p data-testid="passphrase-warning" className="mt-2 text-sm text-error" role="status">
+            {generator.passphraseWarning}
+          </p>
+        ) : null}
         {breachCopy(generator.breaches[0]) ? (
           <p
             data-testid="breach-result-0"
@@ -230,9 +237,37 @@ export function PasswordApp() {
           </div>
 
           {passphrase ? (
-            <p className="text-sm text-text-muted">
-              Five words from a local wordlist, separated by a hyphen.
-            </p>
+            <>
+              <div className="grid gap-2 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-center">
+                <label htmlFor="passphrase-words" className="text-sm font-semibold text-text">
+                  Word count{" "}
+                  <span data-testid="word-count-value" className="font-normal tabular-nums text-text-muted">
+                    {generator.policy.wordCount}
+                  </span>
+                </label>
+                <div>
+                  <input
+                    id="passphrase-words"
+                    type="range"
+                    min={MIN_WORD_COUNT}
+                    max={MAX_WORD_COUNT}
+                    value={generator.policy.wordCount}
+                    aria-label="Word count"
+                    onChange={(event) =>
+                      generator.setPolicy({ wordCount: Number(event.target.value) })
+                    }
+                    className="h-11 w-full accent-brand"
+                  />
+                  <div className="flex justify-between text-xs tabular-nums text-text-muted">
+                    <span>{MIN_WORD_COUNT}</span>
+                    <span>{MAX_WORD_COUNT}</span>
+                  </div>
+                </div>
+              </div>
+              <p className="text-sm text-text-muted">
+                Words from a local wordlist, separated by a hyphen.
+              </p>
+            </>
           ) : (
             <>
               <div className="grid gap-2 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-center">

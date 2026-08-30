@@ -5,10 +5,13 @@ import {
   DEFAULT_POLICY,
   MAX_COUNT,
   MAX_LENGTH,
+  MAX_WORD_COUNT,
   MIN_COUNT,
   MIN_LENGTH,
+  MIN_WORD_COUNT,
   clampCount,
   clampLength,
+  clampWordCount,
   generatePassword,
   generateSecret,
   policyAlphabet,
@@ -100,6 +103,11 @@ describe("clampLength", () => {
     expect(clampCount(0)).toBe(1);
     expect(clampCount(3)).toBe(3);
     expect(clampCount(40)).toBe(10);
+    expect(MIN_WORD_COUNT).toBe(4);
+    expect(MAX_WORD_COUNT).toBe(12);
+    expect(clampWordCount(3)).toBe(4);
+    expect(clampWordCount(5)).toBe(5);
+    expect(clampWordCount(20)).toBe(12);
   });
 });
 

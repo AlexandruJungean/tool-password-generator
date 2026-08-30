@@ -12,10 +12,13 @@ export {
   DEFAULT_WORD_COUNT,
   MAX_COUNT,
   MAX_LENGTH,
+  MAX_WORD_COUNT,
   MIN_COUNT,
   MIN_LENGTH,
+  MIN_WORD_COUNT,
   clampCount,
   clampLength,
+  clampWordCount,
   enabledClassIds,
   isPolicyValid,
   policyAlphabet,
@@ -28,7 +31,7 @@ export {
 } from "./policy";
 export { generatePassword } from "./generate";
 export { generatePassphrase } from "./passphrase";
-export { estimateBits, strengthBand, strengthCopy } from "./strength";
+export { estimateBits, passphraseStrengthWarning, strengthBand, strengthCopy } from "./strength";
 export {
   HIBP_RANGE_URL,
   appearancesInRange,

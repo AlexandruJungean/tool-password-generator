@@ -40,4 +40,10 @@ describe("generatePassphrase", () => {
   it("uses only the bundled wordlist size", () => {
     expect(WORDLIST).toHaveLength(1296);
   });
+
+  it("honors the requested word count", () => {
+    const allowed = new Set<string>(WORDLIST);
+    const value = generatePassphrase({ ...passphrasePolicy, wordCount: 8 });
+    expect(readWords(value, allowed)).toHaveLength(8);
+  });
 });

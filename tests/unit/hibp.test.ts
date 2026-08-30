@@ -27,6 +27,8 @@ describe("HIBP k-anonymity", () => {
     expect(url.length - HIBP_RANGE_URL.length).toBe(5);
     expect(fetchImpl.mock.calls[0]?.[1]).toMatchObject({
       headers: { "Add-Padding": "true" },
+      referrerPolicy: "no-referrer",
+      credentials: "omit",
     });
   });
 

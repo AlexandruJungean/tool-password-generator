@@ -87,9 +87,9 @@ export function LegalTranslation({ title, children }: { title: string; children:
       <div className="space-y-3">
         <h2 className="font-display text-3xl font-semibold text-text">{title}</h2>
         <p>
-          Aceasta este traducerea completă în limba română. Dacă textele diferă, varianta în limba
-          engleză este textul operativ al Serviciului, cu excepția cazului în care legea română sau
-          dreptul Uniunii Europene impune altfel.
+          Aceasta este o versiune rezumată în limba română, nu o traducere articol-cu-articol. Dacă
+          textele diferă, varianta în limba engleză este textul operativ al Serviciului, cu excepția
+          cazului în care legea română sau dreptul Uniunii Europene impune altfel.
         </p>
         <p className="text-text-muted">
           Versiunea {LEGAL.version} · În vigoare din {LEGAL.effectiveDateRo} · {LEGAL.productName}

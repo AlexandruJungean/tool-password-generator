@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_POLICY,
   estimateBits,
+  passphraseStrengthWarning,
   strengthBand,
   strengthCopy,
   type PasswordPolicy,
@@ -30,5 +31,15 @@ describe("strength", () => {
   it("uses wordlist size for passphrase mode", () => {
     const bits = estimateBits({ ...DEFAULT_POLICY, mode: "passphrase" });
     expect(bits).toBeCloseTo(5 * Math.log2(1296), 5);
+  });
+
+  it("warns while a passphrase is weaker than Strong", () => {
+    expect(passphraseStrengthWarning(DEFAULT_POLICY)).toBeNull();
+    expect(passphraseStrengthWarning({ ...DEFAULT_POLICY, mode: "passphrase" })).toMatch(
+      /Weaker than the default password/,
+    );
+    expect(
+      passphraseStrengthWarning({ ...DEFAULT_POLICY, mode: "passphrase", wordCount: 8 }),
+    ).toBeNull();
   });
 });

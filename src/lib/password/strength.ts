@@ -34,3 +34,14 @@ export function strengthCopy(policy: PasswordPolicy): string {
   const bits = estimateBits(policy);
   return `About ${Math.round(bits)} bits · ${strengthBand(bits)}`;
 }
+
+export function passphraseStrengthWarning(policy: PasswordPolicy): string | null {
+  if (policy.mode !== "passphrase") {
+    return null;
+  }
+  const band = strengthBand(estimateBits(policy));
+  if (band === "Strong" || band === "Very strong") {
+    return null;
+  }
+  return "Weaker than the default password. Add words for a stronger phrase.";
+}

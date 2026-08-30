@@ -30,14 +30,22 @@ export function appearancesInRange(body: string, suffix: string): number {
   return 0;
 }
 
+export type PwnedCheckOptions = {
+  signal?: AbortSignal;
+};
+
 export async function checkPwnedCount(
   secret: string,
   fetchImpl: typeof fetch = fetch,
+  options: PwnedCheckOptions = {},
 ): Promise<number> {
   const hex = await sha1Hex(secret);
   const prefix = hashPrefix(hex);
   const response = await fetchImpl(`${HIBP_RANGE_URL}${prefix}`, {
     headers: { "Add-Padding": "true" },
+    referrerPolicy: "no-referrer",
+    credentials: "omit",
+    signal: options.signal,
   });
   if (!response.ok) {
     throw new Error("HIBP_UNAVAILABLE");
