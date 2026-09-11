@@ -16,7 +16,7 @@ Treat them as the source of truth.
 Hard constraints:
 
 - Next.js App Router + TypeScript + Tailwind CSS + Netlify
-- Git origin remains `git@github.com:AlexandruJungean/tool-password-generator.git`
+- Git origin remains `https://github.com/AlexandruJungean/tool-password-generator.git`
 - Production domain: `https://password.alexjungean.com`
 - Generation is 100% client-side with `crypto.getRandomValues`
 - Never use `Math.random` for secrets

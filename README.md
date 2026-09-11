@@ -6,7 +6,7 @@ HIBP hash prefix.
 
 **URL:** <https://password.alexjungean.com>
 **Local WSL path:** `~/projects/tool-password-generator`
-**GitHub:** `git@github.com:AlexandruJungean/tool-password-generator.git`
+**GitHub:** `https://github.com/AlexandruJungean/tool-password-generator.git`
 **Status:** production live at the password subdomain
 
 > Generate a strong password. Copy it. Leave.
@@ -37,7 +37,7 @@ Header, footer, tokens, and `.page-shell` match `tool-compression`. See
 ## Stack
 
 Next.js App Router, TypeScript, Tailwind CSS, Netlify static export.
-No Supabase and no R2. Git origin stays SSH.
+No Supabase and no R2. Git origin stays HTTPS.
 
 ## Read first
 

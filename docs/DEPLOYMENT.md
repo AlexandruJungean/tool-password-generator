@@ -55,14 +55,8 @@ zone. TLS uses the existing `*.alexjungean.com` certificate. HTTP 301s to HTTPS.
 ## Git remote
 
 ```text
-git@github.com:AlexandruJungean/tool-password-generator.git
+https://github.com/AlexandruJungean/tool-password-generator.git
 ```
 
-In a fresh WSL session, unlock the passphrase-protected key before Git:
-
-```bash
-eval "$(ssh-agent -s)"
-ssh-add ~/.ssh/id_ed25519
-```
-
-Do not replace `origin` with HTTPS.
+Remote is HTTPS. Use GitHub CLI (`gh auth login` / `gh auth setup-git`) if
+push asks for credentials. Do not switch `origin` back to SSH.

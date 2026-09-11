@@ -11,7 +11,7 @@ so Password Generator appears on `https://alexjungean.com/tools`.
 |---|---|
 | GitHub | private `AlexandruJungean/tool-password-generator` |
 | Local path | `~/projects/tool-password-generator` |
-| origin | `git@github.com:AlexandruJungean/tool-password-generator.git` |
+| origin | `https://github.com/AlexandruJungean/tool-password-generator.git` |
 | Suite chrome | copied from `tool-compression` |
 | App | Next.js static export; `/` generates and copies in the browser |
 | Netlify site | `password-alexjungean` (`376001ea-c5ef-47c1-be58-c58acaa9fa6f`) |
