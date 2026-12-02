@@ -3,7 +3,7 @@
 ## Now
 
 - [x] Private repo `tool-password-generator`
-- [x] WSL folder `~/projects/tool-password-generator`
+- [x] Local project folder
 - [x] Planning docs
 - [x] Application scaffold
 

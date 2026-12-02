@@ -10,11 +10,10 @@ so Password Generator appears on `https://alexjungean.com/tools`.
 | Item | Status |
 |---|---|
 | GitHub | private `AlexandruJungean/tool-password-generator` |
-| Local path | `~/projects/tool-password-generator` |
 | origin | `https://github.com/AlexandruJungean/tool-password-generator.git` |
 | Suite chrome | copied from `tool-compression` |
 | App | Next.js static export; `/` generates and copies in the browser |
-| Netlify site | `password-alexjungean` (`376001ea-c5ef-47c1-be58-c58acaa9fa6f`) |
+| Netlify site | `password-alexjungean` |
 | Production URL | `https://password.alexjungean.com` |
 | Default Netlify URL | `https://password-alexjungean.netlify.app` |
 | Published deploy | `6a934f4b55a6495dcce5dc61` (exact local `out/`, no Netlify rebuild) |
@@ -31,7 +30,7 @@ host rebuild. The exact-artifact steps are in `docs/DEPLOYMENT.md`.
 
 | Check | Result |
 |---|---|
-| Draft smoke | pass — `https://6a934f4b55a6495dcce5dc61--password-alexjungean.netlify.app` |
+| Draft smoke | pass — `https://<deploy-id>--password-alexjungean.netlify.app` |
 | Restore of that deploy ID | published 2026-08-29T21:30:28Z |
 | `https://password.alexjungean.com` smoke | pass |
 | Title | `Password Generator - Tool - by Alexandru Jungean` |

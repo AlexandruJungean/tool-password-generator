@@ -9,7 +9,7 @@ new header, footer, container, or palette.
 
 ## Copy these files
 
-From `/home/alex/projects/tool-compression`:
+From `tool-compression`:
 
 | File | Why |
 |---|---|
